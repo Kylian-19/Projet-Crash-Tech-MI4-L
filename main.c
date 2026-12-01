@@ -4,8 +4,7 @@
 #include "age_data.h"
 #include "crash_data.h"
 
-
-int main(int argc, char *argv[]) {
+int main(int argc, char *argv[]) { //argc : nombre d'arguments , argv : tableau contenant ces arguments 
     if (argc != 3) {
         fprintf(stderr, "Usage : %s <YEAR_DATA|AGE_DATA|CRASH_DATA> <fichier.csv>\n", argv[0]);
         return 1;
