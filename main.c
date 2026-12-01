@@ -15,10 +15,10 @@ int main(int na, char *a[]) { // na : nombre d'arguments, a[0] : nom du programm
     if (strcmp(a[1], "YEAR_DATA") == 0) {
         return run_year_data(a[2]);
     }
-    if (strcmp(a[1], "AGE_DATA") == 0) { 
+    else if (strcmp(a[1], "AGE_DATA") == 0) { 
         return run_age_data(a[2]);
     }
-    if (strcmp(a[1], "CRASH_DATA") == 0) {
+    else if (strcmp(a[1], "CRASH_DATA") == 0) {
         return run_crash_data(a[2]);
     }
 
