@@ -5,7 +5,7 @@
 #include "crash_data.h"
 
 int main(int na, char *a[]) { // na : nombre d'arguments, a[0] : nom du programme, a[1] : mode choisi, a[2] : fichier de données
-    if (na != 3) { // Vérification des arguments
+    if (na != 3) { // S'il y a le bon nombre d'arguments
         fprintf(stderr, "Usage : <%s> <YEAR_DATA | AGE_DATA | CRASH_DATA> <fichier.csv>\n", a[0]);
         return 1;
     }
