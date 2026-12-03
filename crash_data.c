@@ -17,6 +17,7 @@ int decouper_ligne(char* ligne, char* champs[]) {
         element = strtok(NULL, ";\r\n");
     }
 
+    
     return i;
 }
 
