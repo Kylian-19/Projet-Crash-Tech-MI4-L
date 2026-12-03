@@ -17,6 +17,7 @@ typedef struct Victime {
 typedef struct Vehicule {
     struct Vehicule* suivant;
     Victime* victime;
+    
     char id[4];
 } Vehicule;
 
