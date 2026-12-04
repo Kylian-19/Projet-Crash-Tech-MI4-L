@@ -66,14 +66,34 @@ int read_age_file(const char *filename, Age **head) {
         return 1;
     }
     char line[LINE];
+    char *features[FEATURES];
     if (fgets(line, sizeof(line), file) == NULL) {
         fprintf(stderr, "Erreur : fichier '%s' vide.\n", filename);
         fclose(file);
         return 1;
     }
     while (fgets(line, sizeof(line), file) != NULL) {
-        line[strcspn(line, "\r\n")] = '\0'; 
-    }
+        line[strcspn(line, "\r\n")] = '\0';
+        if (split_line(line, features, NB_FIELDS) != NB_FIELDS) {
+            continue;
+        }
+        long year, user_type, gender, birth_year;
+        if (!convert(features[0], &year)
+            || !convert(features[4], &user_type)
+            || !convert(features[7], &birth_year)) {
+            continue;
+        }
+        if (!convert(features[6], &gender)) {
+            gender = 0;
+        }
+        long age = year - birth_year;
+        if (user_type < 1 || user_type > 3 || age < 0 || age > 120) {
+            continue;
+        }
+        int gender_idx = (gender == 1 || gender == 2) ? (int)gender - 1 : 2;
+        Age *node = insert_age(head, (uint8_t)age);
+        node->count[user_type - 1][gender_idx]++;
+        }
     fclose(file);
     return 0;
 }
