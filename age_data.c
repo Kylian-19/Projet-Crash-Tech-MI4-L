@@ -6,10 +6,11 @@
 Age *create_node(int age) { // fonction de création d'un nouveau chaînon associé à un âge 
     Age *node = malloc(sizeof(Age));
     if (node == NULL) {
-        fprintf(stderr, "Erreur d'allocation mémoire aie.\n");
+        fprintf(stderr, "Erreur d'allocation aie aie aie.\n");
         exit(1);
     }
     node->age = age;
     node->next = NULL;
+    memset(node->count
     return node;
 }
