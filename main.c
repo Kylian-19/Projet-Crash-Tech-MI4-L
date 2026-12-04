@@ -12,7 +12,7 @@ int main(int na, char *a[]) { // na : nombre d'arguments, a[0] : nom du programm
 
     // Choix du mode
   
-    if (strcmp(a[1], "YEAR_DATA") == 0) {
+    if (strcmp(a[1], "YEAR_DATA") == 0) { // strcmp : compare 2 chaînes de caractères 
         return run_year_data(a[2]);
     }
     else if (strcmp(a[1], "AGE_DATA") == 0) { 
