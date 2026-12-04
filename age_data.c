@@ -39,25 +39,6 @@ void free_list(Age *head) {
     }
 }
 
-int read_age_file(const char *filename, Age **head) {
-    FILE *file = fopen(filename, "r"); // ouvre le fichier en mode lecture 
-    if (file == NULL) {
-        fprintf(stderr, "Erreur : impossible d'ouvrir '%s'.\n", filename);
-        return 1;
-    }
-    char line[LINE];
-    if (fgets(line, sizeof(line), file) == NULL) {
-        fprintf(stderr, "Erreur : fichier '%s' vide.\n", filename);
-        fclose(file);
-        return 1;
-    }
-    while (fgets(line, sizeof(line), file) != NULL) {
-        line[strcspn(line, "\r\n")] = '\0'; 
-    }
-    fclose(file);
-    return 0;
-}
-
 int split_line(char *line, char *features[], int max) {
     int n = 0;
     char *p = line;
@@ -77,3 +58,23 @@ int convert(const char *s, long *value) {
     *value = strtol(s, &end, 10);       
     return (end != s && *end == '\0');   
 }
+
+int read_age_file(const char *filename, Age **head) {
+    FILE *file = fopen(filename, "r"); // ouvre le fichier en mode lecture 
+    if (file == NULL) {
+        fprintf(stderr, "Erreur : impossible d'ouvrir '%s'.\n", filename);
+        return 1;
+    }
+    char line[LINE];
+    if (fgets(line, sizeof(line), file) == NULL) {
+        fprintf(stderr, "Erreur : fichier '%s' vide.\n", filename);
+        fclose(file);
+        return 1;
+    }
+    while (fgets(line, sizeof(line), file) != NULL) {
+        line[strcspn(line, "\r\n")] = '\0'; 
+    }
+    fclose(file);
+    return 0;
+}
+
