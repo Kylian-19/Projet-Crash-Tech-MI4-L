@@ -9,6 +9,6 @@ Age *create_node(int age) { // fonction de création d'un nouveau chaînon assoc
         exit(1);
     }
     node->age = age;
-    node->next = null;
+    node->next = NULL;
     return node;
 }
