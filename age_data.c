@@ -31,7 +31,7 @@ Age *insert_age(Age **head, int age) {
     }
 }
 
-void supp_list(Age *head) {
+void free_list(Age *head) {
     while (head != NULL) {
         Age *next = head->next; 
         free(head);
