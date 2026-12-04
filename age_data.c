@@ -38,3 +38,35 @@ void free_list(Age *head) {
         head = next;
     }
 }
+
+int read_age_file(const char *filename, Age **head) {
+    FILE *file = fopen(filename, "r"); // ouvre le fichier en mode lecture 
+    if (file == NULL) {
+        fprintf(stderr, "Erreur : impossible d'ouvrir '%s'.\n", filename);
+        return 1;
+    }
+    char line[LINE];
+    if (fgets(line, sizeof(line), file) == NULL) {
+        fprintf(stderr, "Erreur : fichier '%s' vide.\n", filename);
+        fclose(file);
+        return 1;
+    }
+    while (fgets(line, sizeof(line), file) != NULL) {
+        line[strcspn(line, "\r\n")] = '\0'; 
+        int split_line(char *line, char *features[], int max) {
+            int n = 0;
+            char *p = line;
+    features[n++] = p; 
+    while (*p != '\0' && n < max) {
+        if (*p == ';') {
+            *p = '\0';           
+            features[n++] = p + 1;
+        }
+        p++;
+    }
+    return n;
+}
+    }
+    fclose(file);
+    return 0;
+}
