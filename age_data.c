@@ -16,13 +16,13 @@ Age *create_node(int age) { // fonction de création d'un nouveau chaînon assoc
 }
 
 Age *insert_age(Age **head, int age) {
-    Age **current = head; 
+    Age **current = head; // double pointeur car on modife l'adresse du chaînon vers lequel il pointe
     while (*current != NULL && (*current)->age < age) {
         current = &(*current)->next;
     }
-    if (*current != NULL && (*current)->age == age) {
+    if (*current != NULL && (*current)->age == age) { // Si l'âge existe déjà 
         return *current;
-    }
+    } 
     else {
         Age *node = create_node(age);
         node->next = *current; 
@@ -33,7 +33,7 @@ Age *insert_age(Age **head, int age) {
 
 void free_list(Age *head) {
     while (head != NULL) {
-        Age *next = head->next; 
+        Age *next = head->next; //garder le suivant avant de supprimer
         free(head);
         head = next;
     }
