@@ -14,3 +14,27 @@ Age *create_node(int age) { // fonction de création d'un nouveau chaînon assoc
     memset(node->count, 0, sizeof(node->count)); // fonction qui remplit le tableau de 0
     return node;
 }
+
+Age *insert_age(Age **head, int age) {
+    Age **current = head; 
+    while (*current != NULL && (*current)->age < age) {
+        current = &(*current)->next;
+    }
+    if (*current != NULL && (*current)->age == age) {
+        return *current;
+    }
+    else {
+        Age *node = create_node(age);
+        node->next = *current; 
+        *current = node;       
+        return node;
+    }
+}
+
+void supp_list(Age *head) {
+    while (head != NULL) {
+        Age *next = head->next; 
+        free(head);
+        head = next;
+    }
+}
