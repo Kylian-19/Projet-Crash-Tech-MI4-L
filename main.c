@@ -23,8 +23,8 @@ int main(int na, char *a[]) { // na : nombre d'arguments, a[0] : nom du programm
     }
 
     else { // Si l'utilisateur s'est trompé
-    fprintf(stderr, "Mode '%s' indisponible.\n", a[1]);
-    fprintf(stderr, "Modes disponibles : YEAR_DATA, AGE_DATA, CRASH_DATA \n");
+        fprintf(stderr, "Mode '%s' indisponible.\n", a[1]);
+        fprintf(stderr, "Modes disponibles : YEAR_DATA, AGE_DATA, CRASH_DATA \n");
     return 1;
     }
 }
