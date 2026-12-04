@@ -74,7 +74,7 @@ int read_age_file(const char *filename, Age **head) {
     }
     while (fgets(line, sizeof(line), file) != NULL) {
         line[strcspn(line, "\r\n")] = '\0';
-        if (split_line(line, features, NB_FIELDS) != NB_FIELDS) {
+        if (split_line(line, features, FEATURES) != FEATURES) {
             continue;
         }
         long year, user_type, gender, birth_year;
