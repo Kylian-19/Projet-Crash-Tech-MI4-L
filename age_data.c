@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 #include "age_data.h"
 
 Age *create_node(int age) { // fonction de création d'un nouveau chaînon associé à un âge 
