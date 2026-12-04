@@ -11,6 +11,6 @@ Age *create_node(int age) { // fonction de création d'un nouveau chaînon assoc
     }
     node->age = age;
     node->next = NULL;
-    memset(node->count
+    memset(node->count, 0, sizeof(node->count)) // fonction qui remplit le tableau de 0
     return node;
 }
