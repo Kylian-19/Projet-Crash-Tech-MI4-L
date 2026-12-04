@@ -53,9 +53,14 @@ int read_age_file(const char *filename, Age **head) {
     }
     while (fgets(line, sizeof(line), file) != NULL) {
         line[strcspn(line, "\r\n")] = '\0'; 
-        int split_line(char *line, char *features[], int max) {
-            int n = 0;
-            char *p = line;
+    }
+    fclose(file);
+    return 0;
+}
+
+int split_line(char *line, char *features[], int max) {
+    int n = 0;
+    char *p = line;
     features[n++] = p; 
     while (*p != '\0' && n < max) {
         if (*p == ';') {
@@ -66,7 +71,9 @@ int read_age_file(const char *filename, Age **head) {
     }
     return n;
 }
-    }
-    fclose(file);
-    return 0;
+
+int convert(const char *s, long *value) {
+    char *end;
+    *value = strtol(s, &end, 10);       
+    return (end != s && *end == '\0');   
 }
