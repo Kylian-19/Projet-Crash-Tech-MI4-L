@@ -4,6 +4,9 @@
 #define USER_TYPE 3 // conducteur, passager, pieton 
 #define GENDER 3 // masculin, féminin, autre
 
+#define LINE 128
+#define FEATURES 9
+
 typedef struct Age{
     int age;               
     int count[USER_TYPE][GENDER]; // nombre de personne de l'âge que la structure représente 
