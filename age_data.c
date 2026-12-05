@@ -20,7 +20,7 @@ Age *insert_age(Age **head, int age) {
     while (*current != NULL && (*current)->age < age) {
         current = &(*current)->next;
     }
-    if (*current != NULL && (*current)->age == age) { // Si l'âge existe déjà 
+    if (*current != NULL && (*current)->age == age) { // si l'âge existe déjà 
         return *current;
     } 
     else {
