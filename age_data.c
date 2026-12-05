@@ -45,7 +45,7 @@ int split_line(char *line, char *features[]) {
     features[n++] = p; 
     while (*p != '\0' && n < FEATURES) {
         if (*p == ';') { // remplace les ";" par '\0' 
-            *p = '\0'; // les '\0' permet de mettre fin à la chaîne de caractères  
+            *p = '\0'; // les '\0' permettent de mettre fin à la chaîne de caractères  
             features[n++] = p + 1;
         }
         p++;
