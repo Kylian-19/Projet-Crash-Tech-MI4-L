@@ -98,5 +98,4 @@ int read_age_file(const char *filename, Age **head) {
     return 0;
 }
 
-// JE FINIRAIS SAMEDI SIUUUUUUUUU
 
