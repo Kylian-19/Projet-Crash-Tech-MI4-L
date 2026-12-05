@@ -39,11 +39,11 @@ void free_list(Age *head) {
     }
 }
 
-int split_line(char *line, char *features[], int max) {
+int split_line(char *line, char *features[]) {
     int n = 0;
     char *p = line;
     features[n++] = p; 
-    while (*p != '\0' && n < max) {
+    while (*p != '\0' && n < FEATURES) {
         if (*p == ';') {
             *p = '\0';           
             features[n++] = p + 1;
@@ -65,7 +65,7 @@ int read_age_file(const char *filename, Age **head) {
         fprintf(stderr, "Erreur : impossible d'ouvrir '%s'.\n", filename);
         return 1;
     }
-    char line[LINE];
+    char line[LINE]; 
     char *features[FEATURES];
     if (fgets(line, sizeof(line), file) == NULL) {
         fprintf(stderr, "Erreur : fichier '%s' vide.\n", filename);
@@ -74,7 +74,7 @@ int read_age_file(const char *filename, Age **head) {
     }
     while (fgets(line, sizeof(line), file) != NULL) {
         line[strcspn(line, "\r\n")] = '\0';
-        if (split_line(line, features, FEATURES) != FEATURES) {
+        if (split_line(line, features) != FEATURES) {
             continue;
         }
         long year, user_type, gender, birth_year;
