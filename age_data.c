@@ -53,11 +53,14 @@ int split_line(char *line, char *features[]) {
     return f; // pour savoir si la ligne est complète 
 }
 
-int convert(const char *c, long *val) { // texte à convertir, sa valeur associée 
-    char *end;
-    *val = strtol(c, &end, 10); // convertit un texte s jusqu'à &end en nombre en base 10
-    return (end != c && *end == '\0'); 
+int convert(const char *c, long *val) { // texte à convertir, adresse où sa valeur associée sera rangée
+    char *end; 
+    *val = strtol(c, &end, 10); // convertit un texte c en nombre en base 10 et end pointe sur le 1er caractère non convertit
+    return (end != c && *end == '\0'); // return 1 si une chaîne de caractères a bien était convertit en nombre
 }
+
+
+// !!! à revoir 
 
 int read_age_file(const char *filename, Age **head) {
     FILE *file = fopen(filename, "r"); // ouvre le fichier en mode lecture 
@@ -98,4 +101,41 @@ int read_age_file(const char *filename, Age **head) {
     return 0;
 }
 
+// Retourne le nombre de personnes d'un chainon (un age) qui respectent les filtres.
+// type_filter et gender_filter valent 0 si on ne veut pas filtrer.
+static unsigned long count_filtered(const Age *node, int type_filter, int gender_filter) {
+    unsigned long total = 0;
 
+    for (int i = 0; i < USER_TYPE; i++) {
+        // ligne i = type i + 1 : on saute les types qui ne correspondent pas au filtre
+        if (type_filter != 0 && type_filter != i + 1) {
+            continue;
+        }
+        for (int j = 0; j < GENDER; j++) {
+            // colonne j = genre j + 1 : meme principe
+            if (gender_filter != 0 && gender_filter != j + 1) {
+                continue;
+            }
+            total += node->count[i][j];
+        }
+    }
+    return total;
+}
+
+// Retourne le nombre total de personnes, tous ages confondus, qui respectent les filtres
+static unsigned long total_filtered(const Age *head, int type_filter, int gender_filter) {
+    unsigned long total = 0;
+
+    for (const Age *cur = head; cur != NULL; cur = cur->next) {
+        total += count_filtered(cur, type_filter, gender_filter);
+    }
+    return total;
+}
+
+// Retourne part / total en pourcentage (0 si total vaut 0)
+static double percentage(unsigned long part, unsigned long total) {
+    if (total == 0) {          // evite la division par zero
+        return 0.0;
+    }
+    return 100.0 * part / total;
+}
