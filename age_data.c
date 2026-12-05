@@ -53,10 +53,10 @@ int split_line(char *line, char *features[]) {
     return f; // pour savoir si la ligne est complète 
 }
 
-int convert(const char *s, long *value) {
+int convert(const char *c, long *val) { // texte à convertir, sa valeur associée 
     char *end;
-    *value = strtol(s, &end, 10);       
-    return (end != s && *end == '\0');   
+    *val = strtol(c, &end, 10); // convertit un texte s jusqu'à &end en nombre en base 10
+    return (end != c && *end == '\0'); 
 }
 
 int read_age_file(const char *filename, Age **head) {
