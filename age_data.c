@@ -40,17 +40,17 @@ void free_list(Age *head) {
 }
 
 int split_line(char *line, char *features[]) {
-    int n = 0;
-    char *p = line;
-    features[n++] = p; 
-    while (*p != '\0' && n < FEATURES) {
+    int f = 0;
+    char *p = line; // p pointe sur le 1er caractère de la ligne
+    features[f++] = p; 
+    while (*p != '\0' && f < FEATURES) {
         if (*p == ';') { // remplace les ";" par '\0' 
             *p = '\0'; // les '\0' permettent de mettre fin à la chaîne de caractères  
-            features[n++] = p + 1;
+            features[f++] = p + 1;
         }
         p++;
     }
-    return n;
+    return f; // pour savoir si la ligne est incomplète 
 }
 
 int convert(const char *s, long *value) {
