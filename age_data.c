@@ -50,7 +50,7 @@ int split_line(char *line, char *features[]) {
         }
         p++;
     }
-    return f; // pour savoir si la ligne est incomplète 
+    return f; // pour savoir si la ligne est complète 
 }
 
 int convert(const char *s, long *value) {
