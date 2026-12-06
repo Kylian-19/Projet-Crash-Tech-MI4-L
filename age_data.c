@@ -79,10 +79,10 @@ int read_age_file(const char *filename, Age **head) {
         }
         long year, user_type, gender, birth_year; // déclaration des variables qui prendront les valeurs adéquates
         if (!convert(features[0], &year || !convert(features[4], &user_type) || !convert(features[7], &birth_year))) {
-            continue;
+            continue; // vérification des convertions
         }
-        if (!convert(features[6], &gender)) {
-            gender = 0;
+        if (!convert(features[6], &gender)) { // si la convertions n'est pas réussit ...
+            gender = 0; // ... certains des "autres" seront des 0
         }
         long age = year - birth_year;
         if (user_type < 1 || user_type > 3 || age < 0 || age > 120) {
@@ -98,7 +98,7 @@ int read_age_file(const char *filename, Age **head) {
 
 // Retourne le nombre de personnes d'un chainon (un age) qui respectent les filtres.
 // type_filter et gender_filter valent 0 si on ne veut pas filtrer.
-static unsigned long count_filtered(const Age *node, int type_filter, int gender_filter) {
+unsigned long count_filtered(const Age *node, int type_filter, int gender_filter) {
     unsigned long total = 0;
 
     for (int i = 0; i < USER_TYPE; i++) {
@@ -118,7 +118,7 @@ static unsigned long count_filtered(const Age *node, int type_filter, int gender
 }
 
 // Retourne le nombre total de personnes, tous ages confondus, qui respectent les filtres
-static unsigned long total_filtered(const Age *head, int type_filter, int gender_filter) {
+unsigned long total_filtered(const Age *head, int type_filter, int gender_filter) {
     unsigned long total = 0;
 
     for (const Age *cur = head; cur != NULL; cur = cur->next) {
@@ -128,9 +128,12 @@ static unsigned long total_filtered(const Age *head, int type_filter, int gender
 }
 
 // Retourne part / total en pourcentage (0 si total vaut 0)
-static double percentage(unsigned long part, unsigned long total) {
+double percentage(unsigned long part, unsigned long total) {
     if (total == 0) {          // evite la division par zero
         return 0.0;
     }
     return 100.0 * part / total;
 }
+
+
+// il reste pas grand chose
