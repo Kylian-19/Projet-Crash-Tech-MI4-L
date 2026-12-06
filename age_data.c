@@ -59,9 +59,6 @@ int convert(const char *c, long *val) { // texte à convertir, adresse où sa va
     return (end != c && *end == '\0'); // return 1 si une chaîne de caractères a bien était convertit en nombre
 }
 
-
-// !!! à revoir 
-
 int read_age_file(const char *filename, Age **head) {
     FILE *file = fopen(filename, "r"); // ouvre le fichier en mode lecture 
     if (file == NULL) {
@@ -76,7 +73,7 @@ int read_age_file(const char *filename, Age **head) {
         return 1;
     }
     while (fgets(line, sizeof(line), file) != NULL) {
-        line[strcspn(line, "\r\n")] = '\0';
+        line[strcspn(line, "\r\n")] = '\0'; // explications :
         if (split_line(line, features) != FEATURES) {
             continue;
         }
