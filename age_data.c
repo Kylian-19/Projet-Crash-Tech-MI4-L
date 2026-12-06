@@ -70,7 +70,7 @@ int read_age_file(const char *filename, Age **head) {
     }
     char line[LINE]; 
     char *features[FEATURES];
-    if (fgets(line, sizeof(line), file) == NULL) {
+    if (fgets(line, sizeof(line), file) == NULL) { // pour lire une ligne du fichier de la taille de 'line'
         fprintf(stderr, "Erreur : fichier '%s' vide.\n", filename);
         fclose(file);
         return 1;
