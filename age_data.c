@@ -67,13 +67,13 @@ int read_age_file(const char *filename, Age **head) {
     }
     char line[LINE]; 
     char *features[FEATURES];
-    if (fgets(line, sizeof(line), file) == NULL) { // pour lire une ligne du fichier sur la taille de 'line'
+    if (fgets(line, sizeof(line), file) == NULL) { // lire une ligne du fichier de taille max "line"
         fprintf(stderr, "Erreur : fichier '%s' vide.\n", filename);
         fclose(file);
         return 1;
     }
     while (fgets(line, sizeof(line), file) != NULL) {
-        line[strcspn(line, "\r\n")] = '\0'; // explications :
+        line[strcspn(line, "\r\n")] = '\0'; // on remplace le saut de ligne par le caractère qui termine la chaîne 
         if (split_line(line, features) != FEATURES) {
             continue;
         }
