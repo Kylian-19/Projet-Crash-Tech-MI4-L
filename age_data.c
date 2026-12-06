@@ -73,11 +73,11 @@ int read_age_file(const char *filename, Age **head) {
         return 1;
     }
     while (fgets(line, sizeof(line), file) != NULL) {
-        line[strcspn(line, "\r\n")] = '\0'; // explications :
+        line[strcspn(line, "\r\n")] = '\0'; // remplace le saut de ligne par le caractère qui termine la chaîne 
         if (split_line(line, features) != FEATURES) {
-            continue;
+            continue; // si la condition est vraie, le tour de la boucle est finit
         }
-        long year, user_type, gender, birth_year;
+        long year, user_type, gender, birth_year; // déclaration des variables qui prendront les valeurs adéquates
         if (!convert(features[0], &year)
             || !convert(features[4], &user_type)
             || !convert(features[7], &birth_year)) {
