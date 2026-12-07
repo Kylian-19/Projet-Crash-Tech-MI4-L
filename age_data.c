@@ -66,7 +66,7 @@ int split_line(char *line, char *features[]) {
 int convert(const char *c, long *val) { // texte à convertir, adresse où sa valeur associée sera rangée
     char *end; 
     *val = strtol(c, &end, 10); // convertit un texte c en nombre en base 10 et end pointe sur le 1er caractère non converti
-    return (end != c && *end == '\0'); // return 1 si une chaîne de caractères a bien était convertit en nombre
+    return (end != c && *end == '\0'); // return 1 si une chaîne de caractères a bien été converti en nombre
 }
 
 // FONCTION 
@@ -87,13 +87,13 @@ int read_age_file(const char *filename, Age **head) {
     while (fgets(line, sizeof(line), file) != NULL) {
         line[strcspn(line, "\r\n")] = '\0'; // remplace le saut de ligne par le caractère qui termine la chaîne 
         if (split_line(line, features) != FEATURES) {
-            continue; // si la condition est vraie, le tour de la boucle est finit
+            continue; // si la condition est vraie, le tour de la boucle est fini
         }
         long year, user_type, gender, birth_year; // déclaration des variables qui prendront les valeurs adéquates
         if (!convert(features[0], &year) || !convert(features[4], &user_type) || !convert(features[7], &birth_year)) {
             continue; // vérification des convertions
         }
-        if (!convert(features[6], &gender)) { // si la convertions n'a pas était réussie ...
+        if (!convert(features[6], &gender)) { // si la conversions n'a pas était réussie ...
             gender = 0; // ... certains des "autres" seront des 0
         }
         long age = year - birth_year; // age est bien défini qu'après les !convert
