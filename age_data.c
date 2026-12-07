@@ -127,6 +127,7 @@ unsigned long count_filtered(const Age *node, int type_filter, int gender_filter
 }
 
 // FONCTION 
+
 unsigned long total_filtered(const Age *head, int type_filter, int gender_filter) {
     unsigned long total = 0;
 
