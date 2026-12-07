@@ -146,3 +146,102 @@ double percentage(unsigned long c, unsigned long t) { // calcul c pourcent de t
 }
 
 
+
+
+#define BAR_WIDTH 50 // longueur maximale d'une barre (en caracteres)
+
+// L'indice correspond a la valeur du filtre (0 = pas de filtre)
+static const char *TYPE_NAMES[] = {"tous", "conducteurs", "passagers", "pietons"};
+static const char *GENDER_NAMES[] = {"tous", "hommes", "femmes", "autres"};
+
+// Demande un nombre entre min et max, et recommence tant que la saisie est invalide.
+// Retourne 0 si l'entree est fermee (fin de fichier), ce qui equivaut a "Quitter".
+static int ask_choice(const char *message, int min, int max) {
+    char buffer[16];
+    long value;
+
+    while (1) {
+        printf("%s", message);
+        if (fgets(buffer, sizeof(buffer), stdin) == NULL) {
+            return 0; // plus rien a lire : on quitte
+        }
+        buffer[strcspn(buffer, "\r\n")] = '\0'; // enleve le retour a la ligne
+
+        if (convert(buffer, &value) && value >= min && value <= max) {
+            return (int)value;
+        }
+        printf("Choix invalide : entrez un nombre entre %d et %d.\n", min, max);
+    }
+}
+
+// Affiche une barre horizontale par age, proportionnelle a la part de cet age
+// dans la population qui respecte les filtres.
+static void print_pyramid(const Age *head, int type_filter, int gender_filter) {
+    unsigned long total = total_filter(head, type_filter, gender_filter);
+
+    if (total == 0) { // evite aussi la division par zero plus bas
+        printf("\nAucune personne ne correspond a ces filtres.\n");
+        return;
+    }
+
+    // Age le plus represente : sert d'echelle (sa barre fera BAR_WIDTH caracteres)
+    unsigned long max = 0;
+    for (const Age *cur = head; cur != NULL; cur = cur->next) {
+        unsigned long c = count_filter(cur, type_filter, gender_filter);
+        if (c > max) {
+            max = c;
+        }
+    }
+
+    printf("\nRepartition par age (%s, %s) : %lu personnes\n",
+           TYPE_NAMES[type_filter], GENDER_NAMES[gender_filter], total);
+    printf("(la barre la plus longue correspond a l'age le plus represente)\n\n");
+
+    for (const Age *cur = head; cur != NULL; cur = cur->next) {
+        unsigned long c = count_filter(cur, type_filter, gender_filter);
+        int length = (int)(c * BAR_WIDTH / max); // longueur de la barre
+
+        printf("%3d ans | %5.2f %% | ", cur->age, percentage(c, total));
+        for (int i = 0; i < length; i++) {
+            putchar('#');
+        }
+        putchar('\n');
+    }
+}
+
+// Point d'entree du mode AGE_DATA
+int run_age_data(const char *filename) {
+    Age *head = NULL;
+
+    if (read_age_file(filename, &head) != 0) {
+        return 1; // erreur deja affichee par read_age_file
+    }
+
+    int type_filter = 0;   // 0 = tous les types
+    int gender_filter = 0; // 0 = tous les genres
+    int choice;
+
+    do {
+        printf("\n=== AGE_DATA ===\n");
+        printf("Filtres actuels : type = %s, genre = %s\n",
+               TYPE_NAMES[type_filter], GENDER_NAMES[gender_filter]);
+        printf("1. Choisir le type d'usager\n");
+        printf("2. Choisir le genre\n");
+        printf("3. Afficher la pyramide des ages\n");
+        printf("0. Quitter\n");
+
+        choice = ask_choice("Votre choix : ", 0, 3);
+
+        if (choice == 1) {
+            type_filter = ask_choice("Type (0=tous, 1=conducteurs, 2=passagers, 3=pietons) : ", 0, 3);
+        } else if (choice == 2) {
+            gender_filter = ask_choice("Genre (0=tous, 1=hommes, 2=femmes, 3=autres) : ", 0, 3);
+        } else if (choice == 3) {
+            print_pyramid(head, type_filter, gender_filter);
+        }
+    } while (choice != 0);
+
+    free_list(head); // on libere toute la liste avant de terminer
+    return 0;
+}
+
