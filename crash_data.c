@@ -1,7 +1,7 @@
 /*
  * Mode CRASH_DATA : les accidents sont ranges dans un AVL (cle : annee et
  * collision_id). Chaque accident a une liste chainee de vehicules, et chaque
- * vehicule une liste chainee de victimes. Apres le chargement du fichier CSV,
+ * vehicule une liste chainee de victimes.
  * le programme recherche des accidents (annee 0 pour quitter).
  * En cas d'erreur de chargement, run_crash_data retourne 1.
  */
@@ -12,43 +12,15 @@
 #include "crash_data.h"
 
 
-#define KEY_FACTOR 100000000
-
-/* Structures*/
-
-
-typedef struct Victim {
-    struct Victim *next;
-    short age;                
-    char user_type;            
-    char gender;               
-    char severity;              
-} Victim;
-
-
-typedef struct Vehicle {
-    struct Vehicle *next;
-    Victim *victims;            
-    char id[7];                 
-    char purpose;               
-} Vehicle;
-
-
-typedef struct Accident {
-    long key;                   
-    struct Accident *left;
-    struct Accident *right;
-    Vehicle *vehicles;          
-    int balance;                
-} Accident;
-
-
 static long make_key(int year, int collision_id)
 {
     return (long)year * KEY_FACTOR + collision_id;
 }
 
-/*AVL*/
+/* ===================== AVL ===================== */
+
+
+
 
 static int min(int a, int b)
 {
@@ -71,15 +43,13 @@ static Accident *create_accident(long key)
 {
     Accident *accident = malloc(sizeof(Accident));
 
-    if (accident == NULL) {
-        fprintf(stderr, "Erreur : memoire insuffisante.\n");
-        exit(1);
+    if (accident != NULL) {
+        accident->key = key;
+        accident->left = NULL;
+        accident->right = NULL;
+        accident->vehicles = NULL;
+        accident->balance = 0;
     }
-    accident->key = key;
-    accident->left = NULL;
-    accident->right = NULL;
-    accident->vehicles = NULL;
-    accident->balance = 0;
     return accident;
 }
 
@@ -150,28 +120,33 @@ static Accident *rotate_double_right(Accident *a)
 
 static Accident *balance_tree(Accident *a)
 {
-    if (a->balance >= 2) {                  
+    if (a->balance >= 2) {                 
         if (a->right->balance >= 0) {
             return rotate_left(a);
         } else {
             return rotate_double_left(a);
         }
-    } else if (a->balance <= -2) {          
+    } else if (a->balance <= -2) {         
         if (a->left->balance <= 0) {
             return rotate_right(a);
         } else {
             return rotate_double_right(a);
         }
     }
-    return a;                               
+    return a;                              
 }
 
 
 static Accident *insert_accident(Accident *a, long key, int *h)
 {
     if (a == NULL) {
-        *h = 1;                             
-        return create_accident(key);
+        a = create_accident(key);
+        if (a == NULL) {
+            *h = 0;                         
+        } else {
+            *h = 1;                         
+        }
+        return a;
     } else if (key < a->key) {
         a->left = insert_accident(a->left, key, h);
         *h = -*h;                           
@@ -205,20 +180,18 @@ static Vehicle *find_or_add_vehicle(Accident *accident, const char *id)
     }
     if (vehicle == NULL) {
         vehicle = malloc(sizeof(Vehicle));
-        if (vehicle == NULL) {
-            fprintf(stderr, "Erreur : memoire insuffisante.\n");
-            exit(1);
+        if (vehicle != NULL) {
+            strcpy(vehicle->id, id);        
+            vehicle->purpose = NO_DRIVER;   
+            vehicle->victims = NULL;
+            vehicle->next = accident->vehicles;
+            accident->vehicles = vehicle;
         }
-        strcpy(vehicle->id, id);            
-        vehicle->purpose = 0;               
-        vehicle->victims = NULL;
-        vehicle->next = accident->vehicles;
-        accident->vehicles = vehicle;
     }
     return vehicle;
 }
 
-/* Liberation*/
+/* ===================== Liberation ===================== */
 
 
 static void free_vehicles(Vehicle *vehicle)
@@ -251,7 +224,7 @@ static void free_accidents(Accident *a)
     }
 }
 
-/* Lecture du CSV */
+/* ===================== Lecture du CSV ===================== */
 
 
 static int load_file(const char *file_name, Accident **root)
@@ -260,6 +233,8 @@ static int load_file(const char *file_name, Accident **root)
                          "severity;gender;birth_year;purpose";
     char line[128];
     char vehicle_id[7];
+    char end;                             
+    int nb_fields;
     int year, collision_id, location, user_type, severity, gender, birth_year, purpose;
     int line_number = 1;                    
     int nb_lines = 0;
@@ -275,8 +250,11 @@ static int load_file(const char *file_name, Accident **root)
         fprintf(stderr, "Erreur : impossible d'ouvrir '%s'.\n", file_name);
         return 0;
     }
-    if (fgets(line, sizeof line, file) == NULL
-        || strncmp(line, header, strlen(header)) != 0) {
+    if (fgets(line, sizeof line, file) == NULL) {
+        line[0] = '\0';                    
+    }
+    line[strcspn(line, "\r\n")] = '\0';     
+    if (strcmp(line, header) != 0) {
         fprintf(stderr, "Erreur ligne 1 : en-tete absent ou incorrect.\n"
                         "Attendu : %s\n", header);
         fclose(file);
@@ -285,12 +263,18 @@ static int load_file(const char *file_name, Accident **root)
 
     while (fgets(line, sizeof line, file) != NULL) {
         line_number++;
-       
-        if (sscanf(line, "%d;%d;%6[^;];%d;%d;%d;%d;%d;%d", &year, &collision_id,
-                   vehicle_id, &location, &user_type, &severity, &gender,
-                   &birth_year, &purpose) != 9) {
-            fprintf(stderr, "Erreur ligne %d : 9 champs separes par des ';' "
-                            "attendus.\n", line_number);
+        /*
+         * %6[^;] : au plus 6 caracteres jusqu'au prochain ';' (vehicle_id).
+         * %c lit le caractere apres le dernier champ : ce doit etre la fin de
+         * la ligne (sinon il y a un champ en trop ou du texte apres le nombre).
+         */
+        nb_fields = sscanf(line, "%d;%d;%6[^;];%d;%d;%d;%d;%d;%d%c", &year,
+                           &collision_id, vehicle_id, &location, &user_type,
+                           &severity, &gender, &birth_year, &purpose, &end);
+        if (nb_fields < 9 || (nb_fields == 10 && end != '\n' && end != '\r')) {
+            fprintf(stderr, "Erreur ligne %d : 9 champs separes par des ';' attendus "
+                            "(nombres, sauf vehicle_id de 6 caracteres au plus).\n",
+                    line_number);
             fclose(file);
             return 0;
         }
@@ -300,19 +284,26 @@ static int load_file(const char *file_name, Accident **root)
         accident = find_accident(*root, key);
         if (accident == NULL) {
             *root = insert_accident(*root, key, &h);    
-            accident = find_accident(*root, key);
+            accident = find_accident(*root, key);       
             nb_accidents++;
         }
 
         
-        vehicle = find_or_add_vehicle(accident, vehicle_id);
-
-        
-        victim = malloc(sizeof(Victim));
-        if (victim == NULL) {
-            fprintf(stderr, "Erreur : memoire insuffisante.\n");
-            exit(1);
+        vehicle = NULL;
+        if (accident != NULL) {
+            vehicle = find_or_add_vehicle(accident, vehicle_id);
         }
+        victim = NULL;
+        if (vehicle != NULL) {
+            victim = malloc(sizeof(Victim));
+        }
+        if (victim == NULL) {
+            fprintf(stderr, "Erreur ligne %d : memoire insuffisante.\n", line_number);
+            fclose(file);
+            return 0;
+        }
+
+       
         victim->user_type = user_type;
         victim->gender = gender;
         victim->severity = severity;
@@ -324,12 +315,16 @@ static int load_file(const char *file_name, Accident **root)
         victim->next = vehicle->victims;
         vehicle->victims = victim;
 
-        
+
         if (user_type == 1) {
             if (purpose < 0) {
                 purpose = 0;                
             }
-            vehicle->purpose = purpose;
+            if (vehicle->purpose == NO_DRIVER) {
+                vehicle->purpose = purpose; 
+            } else {
+                vehicle->purpose = SEVERAL_DRIVERS;
+            }
         }
         nb_lines++;
     }
@@ -379,6 +374,8 @@ static const char *severity_text(int code)
 static const char *purpose_text(int code)
 {
     switch (code) {
+    case NO_DRIVER: return "non determine (aucun conducteur)";
+    case SEVERAL_DRIVERS: return "non determine (plusieurs conducteurs)";
     case 0: return "non renseigne";
     case 1: return "domicile - travail";
     case 2: return "domicile - ecole";
@@ -412,7 +409,7 @@ static void print_accident(const Accident *accident, int year, int collision_id)
     }
 }
 
-/* Saisie au clavier  */
+/* ===================== Saisie au clavier ===================== */
 
 
 static int ask_number(const char *question)
@@ -430,9 +427,9 @@ static int ask_number(const char *question)
     return -1;
 }
 
-/* Point d'entree */
+/* ===================== Point d'entree ===================== */
 
-/* Charge le fichier, puis cherche des accidents jusqu'a ce que l'on quitte. */
+
 int run_crash_data(const char *file_name)
 {
     Accident *root = NULL;
@@ -442,7 +439,7 @@ int run_crash_data(const char *file_name)
 
     printf("Lecture de '%s'...\n", file_name);
     if (!load_file(file_name, &root)) {
-        free_accidents(root);               
+        free_accidents(root);              
         return 1;
     }
 
