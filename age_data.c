@@ -88,10 +88,10 @@ int read_age_file(const char *filename, Age **head) {
         if (user_type < 1 || user_type > 3 || age < 0 || age > AGE_MAX) {
             continue;
         }
-        int gender_index = (gender == 1 || gender == 2) ? (int)gender - 1 : 2;
-        Age *node = insert_age(head, int age);
-        node->count[user_type - 1][gender_idx]++;
-        }
+        int gender_index = (gender == 1 || gender == 2) ? (int)gender - 1 : 2; // pour mettre les genres aux bonnes colonnes du tableau
+        Age *node = insert_age(head, int age); // pour retourner count
+        node->count[user_type - 1][gender_index]++; // les -1 c'est pour indexer vu qu'un tableau commence à 0
+        } 
     fclose(file);
     return 0;
 }
