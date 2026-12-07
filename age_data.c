@@ -84,7 +84,7 @@ int read_age_file(const char *filename, Age **head) {
         if (!convert(features[6], &gender)) { // si la convertions n'a pas était réussie ...
             gender = 0; // ... certains des "autres" seront des 0
         }
-        long age = year - birth_year; // bien défini seulement après les !convert
+        long age = year - birth_year; // age est bien défini qu'après les !convert
         if (user_type < 1 || user_type > 3 || age < 0 || age > AGE_MAX) {
             continue;
         }
