@@ -110,7 +110,7 @@ int read_age_file(const char *filename, Age **head) {
 
 // FONCTION 
 
-unsigned long count_filtered(const Age *node, int type_filter, int gender_filter) {
+unsigned long count_filtered(const Age *node, int type_filter, int gender_filter) { // unsigned : valeurs positives ou nulles
     unsigned long total = 0;
     for (int i = 0; i < USER_TYPE; i++) {
         if (type_filter != 0 && type_filter != i + 1) {
