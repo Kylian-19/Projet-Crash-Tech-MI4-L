@@ -101,9 +101,9 @@ int read_age_file(const char *filename, Age **head) {
             continue;
         }
         int gender_index = (gender == 1 || gender == 2) ? (int)gender - 1 : 2; // pour mettre les genres aux bonnes colonnes du tableau
-        Age *node = insert_age(head, int age); // pour retourner count
+        Age *node = insert_age(head, int age); // pour retourner le nœud qui va compter
         node->count[user_type - 1][gender_index]++; // les -1 c'est pour indexer vu qu'un tableau commence à 0
-        } 
+        } // ++ : compte une personne de +
     fclose(file);
     return 0;
 }
