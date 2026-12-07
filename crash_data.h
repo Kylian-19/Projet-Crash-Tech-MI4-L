@@ -1,39 +1,42 @@
-
 #ifndef CRASH_DATA_H
 #define CRASH_DATA_H
 
-/* Structure victime */
-typedef struct Victime {
-    struct Victime* suivant;
-    int age;
-    int user_type;
-    int gender;
-    int severity;
-    int purpose;
-} Victime;
+
+#define KEY_FACTOR 100000000
 
 
-/* Structure vehicule */
-typedef struct Vehicule {
-    struct Vehicule* suivant;
-    Victime* victime;
-    
-    char id[4];
-} Vehicule;
+#define NO_DRIVER (-1)              
+#define SEVERAL_DRIVERS (-2)       
 
 
-/* Structure accident */
+
+/* Une victime : maillon de la liste des victimes d'un vehicule. */
+typedef struct Victim {
+    struct Victim *next;
+    short age;                 
+    char user_type;             
+    char gender;               
+    char severity;              
+} Victim;
+
+/* Un vehicule : maillon de la liste des vehicules d'un accident. */
+typedef struct Vehicle {
+    struct Vehicle *next;
+    Victim *victims;            
+    char id[7];                 
+    signed char purpose;        
+} Vehicle;
+
+/* Un accident : noeud de l'AVL. */
 typedef struct Accident {
-    struct Accident* fg;
-    struct Accident* fd;
-    Vehicule* vehicule;
-    char id[13];
-    int h;
+    long key;                  
+    struct Accident *left;
+    struct Accident *right;
+    Vehicle *vehicles;          
+    int balance;                
 } Accident;
 
 
-
-int run_crash_data(const char* nom_fichier);
+int run_crash_data(const char *file_name);
 
 #endif
-
