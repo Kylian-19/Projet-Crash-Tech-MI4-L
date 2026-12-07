@@ -120,7 +120,7 @@ unsigned long count_filter(const Age *node, int type_filter, int gender_filter) 
             if (gender_filter != 0 && gender_filter != j + 1) {
                 continue;
             }
-            total += node->count[i][j]; // nombre de personnes correspondant au filtre choisi 
+            total += node->count[i][j]; // nombre de personnes d'un âge donné correspondant au filtre choisi 
         }
     }
     return total;
@@ -130,20 +130,19 @@ unsigned long count_filter(const Age *node, int type_filter, int gender_filter) 
 
 unsigned long total_filter(const Age *head, int type_filter, int gender_filter) {
     unsigned long total = 0;
-
-    for (const Age *cur = head; cur != NULL; cur = cur->next) {
-        total += count_filtered(cur, type_filter, gender_filter);
+    for (const Age *current = head; current != NULL; current = current->next) {
+        total += count_filter(current, type_filter, gender_filter);
     }
-    return total;
+    return total; // nombre de personnes correspondants aux filtres
 }
 
 // FONCTION 
 
-double percentage(unsigned long part, unsigned long total) {
-    if (total == 0) { // pour éviter la division par 0
+double percentage(unsigned long c, unsigned long t) { // calcul c pourcent de t
+    if (t == 0) { // pour éviter la division par 0
         return 0.0;
     }
-    return 100.0 * part / total;
+    return 100.00 * c / t; // calcul compliqué
 }
 
 
