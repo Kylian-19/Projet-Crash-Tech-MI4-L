@@ -78,7 +78,7 @@ int read_age_file(const char *filename, Age **head) {
             continue; // si la condition est vraie, le tour de la boucle est finit
         }
         long year, user_type, gender, birth_year; // déclaration des variables qui prendront les valeurs adéquates
-        if (!convert(features[0], &year || !convert(features[4], &user_type) || !convert(features[7], &birth_year))) {
+        if (!convert(features[0], &year) || !convert(features[4], &user_type) || !convert(features[7], &birth_year)) {
             continue; // vérification des convertions
         }
         if (!convert(features[6], &gender)) { // si la convertions n'a pas était réussie ...
