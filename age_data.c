@@ -111,16 +111,16 @@ int read_age_file(const char *filename, Age **head) {
 // FONCTION 
 
 unsigned long count_filter(const Age *node, int type_filter, int gender_filter) { // unsigned : valeurs positives ou nulles
-    unsigned long total = 0;
-    for (int i = 0; i < USER_TYPE; i++) {
+    unsigned long total = 0; // const : la fonction NE MODIFIE PAS ce qu'elle reçoit 
+    for (int i = 0; i < USER_TYPE; i++) { // lignes du tableau 
         if (type_filter != 0 && type_filter != i + 1) {
             continue;
         }
-        for (int j = 0; j < GENDER; j++) {
+        for (int j = 0; j < GENDER; j++) { // colonnes du tableau 
             if (gender_filter != 0 && gender_filter != j + 1) {
                 continue;
             }
-            total += node->count[i][j];
+            total += node->count[i][j]; // nombre de personnes correspondant au filtre choisi 
         }
     }
     return total;
