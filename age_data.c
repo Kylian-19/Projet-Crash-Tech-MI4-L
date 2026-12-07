@@ -85,7 +85,7 @@ int read_age_file(const char *filename, Age **head) {
             gender = 0; // ... certains des "autres" seront des 0
         }
         long age = year - birth_year; // bien défini seulement après les !convert
-        if (user_type < 1 || user_type > 3 || age < 0 || age > 120) {
+        if (user_type < 1 || user_type > 3 || age < 0 || age > AGE_MAX) {
             continue;
         }
         int gender_idx = (gender == 1 || gender == 2) ? (int)gender - 1 : 2;
