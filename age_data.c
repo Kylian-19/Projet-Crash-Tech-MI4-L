@@ -146,10 +146,6 @@ double percentage(unsigned long c, unsigned long t) { // calcul c pourcent de t
 }
 
 
-
-
-#define BAR_WIDTH 50 // longueur maximale d'une barre (en caracteres)
-
 // L'indice correspond a la valeur du filtre (0 = pas de filtre)
 static const char *TYPE_NAMES[] = {"tous", "conducteurs", "passagers", "pietons"};
 static const char *GENDER_NAMES[] = {"tous", "hommes", "femmes", "autres"};
