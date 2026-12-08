@@ -187,7 +187,7 @@ void print_pyramid(const Age *head, int type_filter, int gender_filter) {
     for (const Age *current = head; current != NULL; current = current->next) {
         unsigned long c = count_filter(current, type_filter, gender_filter);
         int size_bar = c * BAR / max; // longueur de la barre
-        printf("%d ans | %5.2f %% | ", current->age, percentage(c, total)); // %5.2f : 2 décimale et 5 caractères minimum | pour éviter les problèmes "%%" : affiche un unique "%"
+        printf("%3d ans | %5.2f %% | ", current->age, percentage(c, total)); // %3d : pour aligner l'âge peut importe son nombre de chiffre | %5.2f : 2 décimales et 5 caractères minimum | pour éviter les problèmes "%%" : affiche un unique "%"
         for (int i = 0; i < size_bar; i++) {
             printf("#");
         }
