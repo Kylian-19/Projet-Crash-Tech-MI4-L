@@ -214,9 +214,9 @@ int run_age_data(const char *filename) {
         printf("0. Quitter\n");
         option = choice("Votre choix : ");
         if (option == 1) {
-            type_filter = choice("Type : 0 = tous, 1 = conducteurs, 2 = passagers, 3 = pietons :");
+            type_filter = choice("Type --- 0 = tous, 1 = conducteurs, 2 = passagers, 3 = pietons : ");
         } else if (option == 2) {
-            gender_filter = choice("Genre : 0 = tous, 1 = hommes, 2 = femmes, 3 = autres) : ");
+            gender_filter = choice("Genre --- 0 = tous, 1 = hommes, 2 = femmes, 3 = autres : ");
         } else if (option == 3) {
             print_pyramid(head, type_filter, gender_filter);
         }
