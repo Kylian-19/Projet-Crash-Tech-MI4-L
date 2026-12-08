@@ -9,7 +9,7 @@ const char *GENDER_NAMES[] = {"tous", "hommes", "femmes", "autres"};
 
 // FONCTION
 
-Age *create_node(int age) { // fonction de création d'un nouveau chaînon associé à un âge 
+static Age *create_node(int age) { // fonction de création d'un nouveau chaînon associé à un âge 
     Age *node = malloc(sizeof(Age));
     if (node == NULL) {
         fprintf(stderr, "Erreur d'allocation aie aie aie.\n");
@@ -23,7 +23,7 @@ Age *create_node(int age) { // fonction de création d'un nouveau chaînon assoc
 
 // FONCTION 
 
-Age *insert_age(Age **head, int age) {
+static Age *insert_age(Age **head, int age) {
     Age **current = head; // double pointeur car on modife l'adresse du chaînon vers lequel il pointe
     while (*current != NULL && (*current)->age < age) {
         current = &(*current)->next;
@@ -41,7 +41,7 @@ Age *insert_age(Age **head, int age) {
 
 // FONCTION 
 
-void free_list(Age *head) {
+static void free_list(Age *head) {
     while (head != NULL) {
         Age *next = head->next; //garder le suivant avant de supprimer
         free(head);
@@ -51,7 +51,7 @@ void free_list(Age *head) {
 
 // FONCTION 
 
-int split_line(char *line, char *features[]) {
+static int split_line(char *line, char *features[]) {
     int f = 0;
     char *p = line; // p pointe sur le 1er caractère de la ligne
     features[f++] = p; 
@@ -67,7 +67,7 @@ int split_line(char *line, char *features[]) {
 
 // FONCTION 
 
-int convert(const char *c, long *val) { // texte à convertir, adresse où sa valeur associée sera rangée
+static int convert(const char *c, long *val) { // texte à convertir, adresse où sa valeur associée sera rangée
     char *end; 
     *val = strtol(c, &end, 10); // convertit un texte c en nombre en base 10 et end pointe sur le 1er caractère non converti
     return (end != c && *end == '\0'); // return 1 si une chaîne de caractères a bien été converti en nombre
