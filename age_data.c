@@ -204,23 +204,19 @@ int run_age_data(const char *filename) {
     }
     int type_filter = 0;   // 0 = tous les types
     int gender_filter = 0; // 0 = tous les genres
-    int choice;
-
+    int option;
     do {
-        printf("\n=== AGE_DATA ===\n");
-        printf("Filtres actuels : type = %s, genre = %s\n",
-               TYPE_NAMES[type_filter], GENDER_NAMES[gender_filter]);
+        printf("\nAGE_DATA\n");
+        printf("Filtres actuels : type = %s, genre = %s\n", TYPE_NAMES[type_filter], GENDER_NAMES[gender_filter]);
         printf("1. Choisir le type d'usager\n");
         printf("2. Choisir le genre\n");
-        printf("3. Afficher la pyramide des ages\n");
+        printf("3. Afficher la pyramide des âges\n");
         printf("0. Quitter\n");
-
-        choice = ask_choice("Votre choix : ", 0, 3);
-
+        option = choice("Votre choix : ");
         if (choice == 1) {
-            type_filter = ask_choice("Type (0=tous, 1=conducteurs, 2=passagers, 3=pietons) : ", 0, 3);
+            type_filter = choice("Type : 0 = tous, 1 = conducteurs, 2 = passagers, 3 = pietons :");
         } else if (choice == 2) {
-            gender_filter = ask_choice("Genre (0=tous, 1=hommes, 2=femmes, 3=autres) : ", 0, 3);
+            gender_filter = choice("Genre : 0 = tous, 1 = hommes, 2 = femmes, 3 = autres) : ");
         } else if (choice == 3) {
             print_pyramid(head, type_filter, gender_filter);
         }
