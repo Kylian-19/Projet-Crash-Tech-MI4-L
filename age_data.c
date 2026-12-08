@@ -172,7 +172,7 @@ int choice(const char *message) {
 void print_pyramid(const Age *head, int type_filter, int gender_filter) {
     unsigned long total = total_filter(head, type_filter, gender_filter);
     if (total == 0) { 
-        printf("Aucune personne ne correspond a ces filtres.\n");
+        printf("\nAucune personne ne correspond à ces filtres.\n");
         return; // quitte la fonction 
     }    
     unsigned long max = 0; // l'âge le plus représenté servira d'échelle
@@ -182,13 +182,13 @@ void print_pyramid(const Age *head, int type_filter, int gender_filter) {
             max = c; // trouve l'âge le plus représenté 
         }
     }
-    printf("Repartition par âgee (%s, %s) : %lu personnes\n", TYPE_NAMES[type_filter], GENDER_NAMES[gender_filter], total);
+    printf("\nRépartition par âge (%s, %s) : %lu personnes\n", TYPE_NAMES[type_filter], GENDER_NAMES[gender_filter], total);
     printf("\nBarre la plus longue : âge le plus représenté \n"); // à titre informatif
     for (const Age *current = head; current != NULL; current = current->next) {
         unsigned long c = count_filter(current, type_filter, gender_filter);
-        int size_BAR = c * BAR / max; // longueur de la barre
-        printf("%3d ans | %5.2f %% | ", current->age, percentage(c, total));
-        for (int i = 0; i < size_BAR; i++) {
+        int size_bar = c * BAR / max; // longueur de la barre
+        printf("%d ans | %f %% ", current->age, percentage(c, total)); // pour éviter les bugs "%%" : affiche un unique "%"
+        for (int i = 0; i < size_bar; i++) {
             printf("#");
         }
         printf("\n");
