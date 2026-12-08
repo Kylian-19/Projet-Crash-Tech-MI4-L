@@ -3,6 +3,10 @@
 #include <stdlib.h>
 #include "age_data.h"
 
+// L'indice correspond à la valeur du filtre 
+const char *TYPE_NAMES[] = {"tous", "conducteurs", "passagers", "pietons"};
+const char *GENDER_NAMES[] = {"tous", "hommes", "femmes", "autres"};
+
 // FONCTION
 
 Age *create_node(int age) { // fonction de création d'un nouveau chaînon associé à un âge 
@@ -146,9 +150,7 @@ double percentage(unsigned long c, unsigned long t) { // calcul c pourcent de t
 }
 
 
-// L'indice correspond a la valeur du filtre (0 = pas de filtre)
-static const char *TYPE_NAMES[] = {"tous", "conducteurs", "passagers", "pietons"};
-static const char *GENDER_NAMES[] = {"tous", "hommes", "femmes", "autres"};
+
 
 // Demande un nombre entre min et max, et recommence tant que la saisie est invalide.
 // Retourne 0 si l'entree est fermee (fin de fichier), ce qui equivaut a "Quitter".
