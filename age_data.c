@@ -189,9 +189,9 @@ void print_pyramid(const Age *head, int type_filter, int gender_filter) {
         int size_BAR = c * BAR / max; // longueur de la barre
         printf("%3d ans | %5.2f %% | ", current->age, percentage(c, total));
         for (int i = 0; i < size_BAR; i++) {
-            printf('#');
+            printf("#");
         }
-        printf('\n');
+        printf("\n");
     }
 }
 
@@ -199,11 +199,9 @@ void print_pyramid(const Age *head, int type_filter, int gender_filter) {
 
 int run_age_data(const char *filename) {
     Age *head = NULL;
-
     if (read_age_file(filename, &head) != 0) {
-        return 1; // erreur deja affichee par read_age_file
+        return 1; 
     }
-
     int type_filter = 0;   // 0 = tous les types
     int gender_filter = 0; // 0 = tous les genres
     int choice;
