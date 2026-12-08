@@ -6,6 +6,8 @@ Kylian a fait le mode AGE_DATA, le fichier main.c et le rapport.
 
 Aymane a fait le mode CRASH_DATA, le Makefile et le READ_ME.
 
+
+
     II. Le planning de réalisation : 
 
 Répartition du travail le 24/11/26.  
@@ -16,6 +18,8 @@ Du 08/12/26 au 12/12/26 : mise en commun et derniers détails à retravailler
 
 Rendu du projet le 12/12/26 à ...h... .
 
+
+
     III. Les limitations du projet : 
 
 Antoine : beaucoup de galère 
@@ -23,6 +27,8 @@ Antoine : beaucoup de galère
 Kylian :
 
 Ayman :
+
+
 
     IV. Les bonus ajoutés :
 
