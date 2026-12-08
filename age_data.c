@@ -149,26 +149,21 @@ double percentage(unsigned long c, unsigned long t) { // calcul c pourcent de t
     return 100.00 * c / t; // calcul compliqué
 }
 
+// FONCTION 
 
-
-
-// Demande un nombre entre min et max, et recommence tant que la saisie est invalide.
-// Retourne 0 si l'entree est fermee (fin de fichier), ce qui equivaut a "Quitter".
-static int ask_choice(const char *message, int min, int max) {
-    char buffer[16];
+int ask_choice(const char *message) {
+    char buffer[16]; 
     long value;
-
-    while (1) {
+    while (1) { // boucle infinie qui s'arrête à un return.
         printf("%s", message);
-        if (fgets(buffer, sizeof(buffer), stdin) == NULL) {
-            return 0; // plus rien a lire : on quitte
+        if (fgets(buffer, sizeof(buffer), stdin) == NULL) { // stdin : ce qui est tapé au clavier par l'utilisateur 
+            return 0; // il n'y a plus rien à lire
         }
-        buffer[strcspn(buffer, "\r\n")] = '\0'; // enleve le retour a la ligne
-
-        if (convert(buffer, &value) && value >= min && value <= max) {
-            return (int)value;
+        buffer[strcspn(buffer, "\r\n")] = '\0'; // enlève le retour à la ligne
+        if (convert(buffer, &value) && value >= MIN && value <= MAX) {
+            return value;
         }
-        printf("Choix invalide : entrez un nombre entre %d et %d.\n", min, max);
+        printf("Choix invalide : entrez un nombre entre %d et %d.\n", MIN, MAX);
     }
 }
 
