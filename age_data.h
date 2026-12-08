@@ -18,6 +18,5 @@ typedef struct Age{
     struct Age *next;                         
 }Age;
 
-int run_age_data(const char *nom_fichier); //!!! à modifier nom fichier faut tout mettre en anglais 
-
+int run_age_data(const char *filename); 
 #endif
