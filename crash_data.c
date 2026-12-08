@@ -12,26 +12,20 @@
 #include "crash_data.h"
 
 
-static long make_key(int year, int collision_id)
-{
+static long make_key(int year, int collision_id){
     return (long)year * KEY_FACTOR + collision_id;
 }
 
 /* ===================== AVL ===================== */
 
-
-
-
-static int min(int a, int b)
-{
+static int min(int a, int b){
     if (a < b) {
         return a;
     }
     return b;
 }
 
-static int max(int a, int b)
-{
+static int max(int a, int b){
     if (a > b) {
         return a;
     }
@@ -39,8 +33,7 @@ static int max(int a, int b)
 }
 
 
-static Accident *create_accident(long key)
-{
+static Accident *create_accident(long key){
     Accident *accident = malloc(sizeof(Accident));
 
     if (accident != NULL) {
@@ -54,8 +47,7 @@ static Accident *create_accident(long key)
 }
 
 
-static Accident *find_accident(Accident *a, long key)
-{
+static Accident *find_accident(Accident *a, long key){
     if (a == NULL) {
         return NULL;
     } else if (a->key == key) {
@@ -68,8 +60,7 @@ static Accident *find_accident(Accident *a, long key)
 }
 
 
-static Accident *rotate_left(Accident *a)
-{
+static Accident *rotate_left(Accident *a){
     Accident *pivot;
     int eq_a;
     int eq_p;
@@ -86,8 +77,7 @@ static Accident *rotate_left(Accident *a)
 }
 
 
-static Accident *rotate_right(Accident *a)
-{
+static Accident *rotate_right(Accident *a){
     Accident *pivot;
     int eq_a;
     int eq_p;
@@ -104,22 +94,19 @@ static Accident *rotate_right(Accident *a)
 }
 
 
-static Accident *rotate_double_left(Accident *a)
-{
+static Accident *rotate_double_left(Accident *a){
     a->right = rotate_right(a->right);
     return rotate_left(a);
 }
 
 
-static Accident *rotate_double_right(Accident *a)
-{
+static Accident *rotate_double_right(Accident *a){
     a->left = rotate_left(a->left);
     return rotate_right(a);
 }
 
 
-static Accident *balance_tree(Accident *a)
-{
+static Accident *balance_tree(Accident *a){
     if (a->balance >= 2) {                 
         if (a->right->balance >= 0) {
             return rotate_left(a);
@@ -137,8 +124,7 @@ static Accident *balance_tree(Accident *a)
 }
 
 
-static Accident *insert_accident(Accident *a, long key, int *h)
-{
+static Accident *insert_accident(Accident *a, long key, int *h){
     if (a == NULL) {
         a = create_accident(key);
         if (a == NULL) {
@@ -171,8 +157,7 @@ static Accident *insert_accident(Accident *a, long key, int *h)
 /* ===================== Listes ===================== */
 
 
-static Vehicle *find_or_add_vehicle(Accident *accident, const char *id)
-{
+static Vehicle *find_or_add_vehicle(Accident *accident, const char *id){
     Vehicle *vehicle = accident->vehicles;
 
     while (vehicle != NULL && strcmp(vehicle->id, id) != 0) {
@@ -194,8 +179,7 @@ static Vehicle *find_or_add_vehicle(Accident *accident, const char *id)
 /* ===================== Liberation ===================== */
 
 
-static void free_vehicles(Vehicle *vehicle)
-{
+static void free_vehicles(Vehicle *vehicle){
     Vehicle *next_vehicle;
     Victim *victim;
     Victim *next_victim;
@@ -214,8 +198,7 @@ static void free_vehicles(Vehicle *vehicle)
 }
 
 
-static void free_accidents(Accident *a)
-{
+static void free_accidents(Accident *a){
     if (a != NULL) {
         free_accidents(a->left);
         free_accidents(a->right);
@@ -227,8 +210,7 @@ static void free_accidents(Accident *a)
 /* ===================== Lecture du CSV ===================== */
 
 
-static int load_file(const char *file_name, Accident **root)
-{
+static int load_file(const char *file_name, Accident **root){
     const char *header = "year;collision_id;vehicle_id;location;user_type;"
                          "severity;gender;birth_year;purpose";
     char line[128];
@@ -341,8 +323,7 @@ static int load_file(const char *file_name, Accident **root)
 /* ===================== Affichage ===================== */
 
 
-static const char *user_type_text(int code)
-{
+static const char *user_type_text(int code){
     switch (code) {
     case 1: return "conducteur";
     case 2: return "passager";
@@ -351,8 +332,7 @@ static const char *user_type_text(int code)
     }
 }
 
-static const char *gender_text(int code)
-{
+static const char *gender_text(int code){
     switch (code) {
     case 1: return "masculin";
     case 2: return "feminin";
@@ -360,8 +340,7 @@ static const char *gender_text(int code)
     }
 }
 
-static const char *severity_text(int code)
-{
+static const char *severity_text(int code){
     switch (code) {
     case 1: return "indemne";
     case 2: return "tue";
@@ -371,8 +350,7 @@ static const char *severity_text(int code)
     }
 }
 
-static const char *purpose_text(int code)
-{
+static const char *purpose_text(int code){
     switch (code) {
     case NO_DRIVER: return "non determine (aucun conducteur)";
     case SEVERAL_DRIVERS: return "non determine (plusieurs conducteurs)";
@@ -387,8 +365,7 @@ static const char *purpose_text(int code)
 }
 
 /* Affiche chaque vehicule de l'accident avec son motif, puis ses victimes. */
-static void print_accident(const Accident *accident, int year, int collision_id)
-{
+static void print_accident(const Accident *accident, int year, int collision_id){
     const Vehicle *vehicle;
     const Victim *victim;
 
@@ -412,8 +389,7 @@ static void print_accident(const Accident *accident, int year, int collision_id)
 /* ===================== Saisie au clavier ===================== */
 
 
-static int ask_number(const char *question)
-{
+static int ask_number(const char *question){
     char line[64];
     int value;
 
@@ -430,8 +406,7 @@ static int ask_number(const char *question)
 /* ===================== Point d'entree ===================== */
 
 
-int run_crash_data(const char *file_name)
-{
+int run_crash_data(const char *file_name){
     Accident *root = NULL;
     Accident *accident;
     int year;
