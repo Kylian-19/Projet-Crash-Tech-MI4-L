@@ -221,8 +221,6 @@ int run_age_data(const char *filename) {
             print_pyramid(head, type_filter, gender_filter);
         }
     } while (option != 0);
-
-    free_list(head); // on libere toute la liste avant de terminer
+    free_list(head); 
     return 0;
 }
-
