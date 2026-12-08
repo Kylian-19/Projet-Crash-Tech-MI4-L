@@ -213,14 +213,14 @@ int run_age_data(const char *filename) {
         printf("3. Afficher la pyramide des âges\n");
         printf("0. Quitter\n");
         option = choice("Votre choix : ");
-        if (choice == 1) {
+        if (option == 1) {
             type_filter = choice("Type : 0 = tous, 1 = conducteurs, 2 = passagers, 3 = pietons :");
-        } else if (choice == 2) {
+        } else if (option == 2) {
             gender_filter = choice("Genre : 0 = tous, 1 = hommes, 2 = femmes, 3 = autres) : ");
-        } else if (choice == 3) {
+        } else if (option == 3) {
             print_pyramid(head, type_filter, gender_filter);
         }
-    } while (choice != 0);
+    } while (option != 0);
 
     free_list(head); // on libere toute la liste avant de terminer
     return 0;
