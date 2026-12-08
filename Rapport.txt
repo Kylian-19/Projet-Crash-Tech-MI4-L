@@ -1,21 +1,29 @@
-I. La répartition du travail dans le groupe :
+    I. La répartition du travail dans le groupe :
 
 Antoine a fait le mode YEAR_DATA et son bonus.
 
 Kylian a fait le mode AGE_DATA, le fichier main.c et le rapport.
 
-Aymane a fait le mode CRASH_DATA, le Makefile et le 
+Aymane a fait le mode CRASH_DATA, le Makefile et le READ_ME.
 
-II. Le planning de réalisation : 
+    II. Le planning de réalisation : 
 
-Répartition du travail dans le groupe le 24/12/26.  
+Répartition du travail le 24/11/26.  
 
-III. Les limitations du projet : 
+Le 08/12/26 : chaque membres du groupe a finit sa partie.
 
-Kylian :
+Du 08/12/26 au 12/12/26 : mise en commun et derniers détails à retravailler 
+
+Rendu du projet le 12/12/26 à ...h... .
+
+    III. Les limitations du projet : 
 
 Antoine :
 
+Kylian :
+
 Ayman :
 
-IV. Les bonus ajoutés :
+    IV. Les bonus ajoutés :
+
+Bonus d'Antoine
