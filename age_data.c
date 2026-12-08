@@ -7,9 +7,9 @@
 const char *TYPE_NAMES[] = {"tous", "conducteurs", "passagers", "pietons"};
 const char *GENDER_NAMES[] = {"tous", "hommes", "femmes", "autres"};
 
-// FONCTION
+// Créer un nouveau chaînon pour un âge donné 
 
-static Age *create_node(int age) { // fonction de création d'un nouveau chaînon associé à un âge 
+static Age *create_node(int age) {  
     Age *node = malloc(sizeof(Age));
     if (node == NULL) {
         fprintf(stderr, "Erreur d'allocation aie aie aie.\n");
@@ -21,7 +21,7 @@ static Age *create_node(int age) { // fonction de création d'un nouveau chaîno
     return node;
 }
 
-// FONCTION 
+// Crée le chaînon à la bonne place
 
 static Age *insert_age(Age **head, int age) {
     Age **current = head; // double pointeur car on modife l'adresse du chaînon vers lequel il pointe
@@ -39,7 +39,7 @@ static Age *insert_age(Age **head, int age) {
     }
 }
 
-// FONCTION 
+// Supprime la liste
 
 static void free_list(Age *head) {
     while (head != NULL) {
@@ -49,7 +49,7 @@ static void free_list(Age *head) {
     }
 }
 
-// FONCTION 
+// Coupe les ";" d'une ligne du CSV
 
 static int split_line(char *line, char *features[]) {
     int f = 0;
@@ -65,7 +65,7 @@ static int split_line(char *line, char *features[]) {
     return f; // pour savoir si la ligne est complète 
 }
 
-// FONCTION 
+// Transforme une chaîne de caractères en nombre
 
 static int convert(const char *c, long *val) { // texte à convertir, adresse où sa valeur associée sera rangée
     char *end; 
@@ -73,9 +73,9 @@ static int convert(const char *c, long *val) { // texte à convertir, adresse o�
     return (end != c && *end == '\0'); // return 1 si une chaîne de caractères a bien été converti en nombre
 }
 
-// FONCTION 
+// Lecture du fichier et incrémente le bon compteur dans la liste
 
-int read_age_file(const char *filename, Age **head) {
+static int read_age_file(const char *filename, Age **head) {
     FILE *file = fopen(filename, "r"); // ouvre le fichier en mode lecture 
     if (file == NULL) {
         fprintf(stderr, "Erreur : impossible d'ouvrir '%s'.\n", filename);
@@ -112,9 +112,9 @@ int read_age_file(const char *filename, Age **head) {
     return 0;
 }
 
-// FONCTION 
+// Compte le nombre de personnes d'un âge par rapports aux filtres
 
-unsigned long count_filter(const Age *node, int type_filter, int gender_filter) { // unsigned : valeurs positives ou nulles
+static unsigned long count_filter(const Age *node, int type_filter, int gender_filter) { // unsigned : valeurs positives ou nulles
     unsigned long total = 0; // const : la fonction NE MODIFIE PAS ce qu'elle reçoit 
     for (int i = 0; i < USER_TYPE; i++) { // lignes du tableau 
         if (type_filter != 0 && type_filter != i + 1) {
@@ -130,9 +130,9 @@ unsigned long count_filter(const Age *node, int type_filter, int gender_filter) 
     return total;
 }
 
-// FONCTION 
+// Compte le nombre de personnes de tous âge par rapports aux filtres 
 
-unsigned long total_filter(const Age *head, int type_filter, int gender_filter) {
+static unsigned long total_filter(const Age *head, int type_filter, int gender_filter) {
     unsigned long total = 0;
     for (const Age *current = head; current != NULL; current = current->next) {
         total += count_filter(current, type_filter, gender_filter);
@@ -140,7 +140,7 @@ unsigned long total_filter(const Age *head, int type_filter, int gender_filter) 
     return total; // nombre de personnes correspondants aux filtres
 }
 
-// FONCTION 
+// Calcul
 
 double percentage(unsigned long c, unsigned long t) { // calcul c pourcent de t
     if (t == 0) { // pour éviter la division par 0
@@ -149,9 +149,9 @@ double percentage(unsigned long c, unsigned long t) { // calcul c pourcent de t
     return 100.00 * c / t; // calcul compliqué
 }
 
-// FONCTION 
+// Demande un nombre au clavier et redemande tant que la saisie est invalide
 
-int choice(const char *message) {
+static int choice(const char *message) {
     char buffer[16]; 
     long value;
     while (1) { // boucle infinie qui s'arrête à un return.
@@ -167,9 +167,9 @@ int choice(const char *message) {
     }
 }
 
-// FONCTION 
+// Affiche une barre par âge proportionelle à sa part dans la population filtrée 
 
-void print_pyramid(const Age *head, int type_filter, int gender_filter) {
+static void print_pyramid(const Age *head, int type_filter, int gender_filter) {
     unsigned long total = total_filter(head, type_filter, gender_filter);
     if (total == 0) { 
         printf("\nAucune personne ne correspond à ces filtres.\n");
@@ -195,7 +195,7 @@ void print_pyramid(const Age *head, int type_filter, int gender_filter) {
     }
 }
 
-// FONCTION 
+// MODE AGE_DATA 
 
 int run_age_data(const char *filename) {
     Age *head = NULL;
