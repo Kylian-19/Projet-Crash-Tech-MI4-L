@@ -8,6 +8,8 @@
 #define LINE 128
 #define FEATURES 9
 
+#define BAR 50 // longueur maximale d'une barre en caractères
+
 typedef struct Age{
     int age;               
     int count[USER_TYPE][GENDER]; // nombre de personne de l'âge que la structure représente 
