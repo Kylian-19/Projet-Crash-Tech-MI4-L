@@ -183,7 +183,7 @@ static void print_pyramid(const Age *head, int type_filter, int gender_filter) {
         }
     }
     printf("\nRépartition par âge (%s, %s) : %lu personnes\n", TYPE_NAMES[type_filter], GENDER_NAMES[gender_filter], total);
-    printf("\nBarre la plus longue : âge le plus représenté \n"); // à titre informatif
+    printf("\nBarre la plus longue : âge le plus représenté\n"); // à titre informatif
     for (const Age *current = head; current != NULL; current = current->next) {
         unsigned long c = count_filter(current, type_filter, gender_filter);
         int size_bar = c * BAR / max; // longueur de la barre
@@ -207,16 +207,16 @@ int run_age_data(const char *filename) {
     int option;
     do {
         printf("\nAGE_DATA\n");
-        printf("Filtres actuels : type = %s, genre = %s\n", TYPE_NAMES[type_filter], GENDER_NAMES[gender_filter]);
-        printf("1. Choisir le type d'usager\n");
-        printf("2. Choisir le genre\n");
-        printf("3. Afficher la pyramide des âges\n");
-        printf("0. Quitter\n");
-        option = choice("Votre choix : ");
+        printf("\nFiltres actuels : type = %s, genre = %s\n", TYPE_NAMES[type_filter], GENDER_NAMES[gender_filter]);
+        printf("\n1. Choisir le type d'usager\n");
+        printf("\n2. Choisir le genre\n");
+        printf("\n3. Afficher la pyramide des âges\n");
+        printf("\n0. Quitter\n");
+        option = choice("\nVotre choix : ");
         if (option == 1) {
-            type_filter = choice("Type --- 0 = tous, 1 = conducteurs, 2 = passagers, 3 = pietons : ");
+            type_filter = choice("Type --- 0 = tous, 1 = conducteurs, 2 = passagers, 3 = pietons : \n");
         } else if (option == 2) {
-            gender_filter = choice("Genre --- 0 = tous, 1 = hommes, 2 = femmes, 3 = autres : ");
+            gender_filter = choice("Genre --- 0 = tous, 1 = hommes, 2 = femmes, 3 = autres : \n");
         } else if (option == 3) {
             print_pyramid(head, type_filter, gender_filter);
         }
