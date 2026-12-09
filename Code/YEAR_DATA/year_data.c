@@ -95,7 +95,8 @@ void nombre_accident (Stat tab[], int taille_tab, FILE * f, int year, int collis
 
     
 
-    while (fscanf(f,"%d;%d;%d;%d;%d;%d;%d;%d;%d",&year,&collision_id,&car_id,&loc,&user,&severity,&gender,&birth,&purpose) == 9){
+    (void)car_id; // l'identifiant du vehicule (ex : A01) est du texte : on le saute avec %*[^;]
+    while (fscanf(f,"%d;%d;%*[^;];%d;%d;%d;%d;%d;%d",&year,&collision_id,&loc,&user,&severity,&gender,&birth,&purpose) == 8){
         i = year-annee_min;
         tab[i].nb_accident = max(collision_id,tab[i].nb_accident);
         se_verity(i, tab,severity);
@@ -345,26 +346,26 @@ void tu_veux_comparer(int choix, Stat tab[], int taille_tab, int pireannee, int 
 
 
 
-int main(){
+int run_year_data(const char *filename){
 
 
 
-    int year;
-    int collision_id;
-    int car_id;
-    int loc;
-    int user;
-    int severity;
-    int gender;
-    int birth;
-    int purpose;
+    int year=0;
+    int collision_id=0;
+    int car_id=0;
+    int loc=0;
+    int user=0;
+    int severity=0;
+    int gender=0;
+    int birth=0;
+    int purpose=0;
     Stat tab[20];
-    Champs c;
+    Champs c=champs_nb_accident;
     int annee_min=2005;
-    int i = year-annee_min;
+    int i = 0;
     int pireannee=0;
     int meilleurannee=0;
-    int choix;
+    int choix=0;
     int recommencer=0;
     int taille_tab=20; // au cas ou c'est plus que 20??
     int tmps=0;
@@ -373,7 +374,7 @@ int main(){
 
 printf("\nBonjour vous avez choisi les statistiques d''acidents par annee: le nombre total par annee d'accident et de victime bléssée indemne ou morte.\n\n");
 
-   FILE * f= fopen("cy_crash_tech_big_shuffled.csv","r");
+   FILE * f= fopen(filename,"r");
    if(f==NULL){
     printf(" erreur ouverture fichier\n");
     exit(1);
@@ -404,5 +405,6 @@ printf("\nBonjour vous avez choisi les statistiques d''acidents par annee: le no
     /*for(int k=0; k<taille_tab; k++){
         free(tab[k]);
     }*/
+    fclose(f);
     return 0;
 }
