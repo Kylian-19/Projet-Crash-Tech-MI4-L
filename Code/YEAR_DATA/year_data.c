@@ -402,9 +402,6 @@ printf("\nBonjour vous avez choisi les statistiques d''acidents par annee: le no
 
     tu_veux_comparer (choix, tab, taille_tab, pireannee, meilleurannee, recommencer, annee_min,c, tmps, tmpss);
 
-    /*for(int k=0; k<taille_tab; k++){
-        free(tab[k]);
-    }*/
     fclose(f);
     return 0;
 }
