@@ -12,20 +12,20 @@ const char *GENDER_NAMES[] = {"tous", "hommes", "femmes", "autres"};
 static Age *create_node(int age) {  
     Age *node = malloc(sizeof(Age));
     if (node == NULL) {
-        fprintf(stderr, "Erreur d'allocation aie aie aie.\n");
+        fprintf(stderr, "\nErreur d'allocation\n");
         exit(1);
     }
     node->age = age;
     node->next = NULL;
-    memset(node->count, 0, sizeof(node->count)); // fonction qui remplit le tableau de 0
-    return node;
+    memset(node->count, 0, sizeof(node->count)); // pointe vers le début de la zone mémoire node->count et la remplit de 0 jusqu'à la taille de celle-ci
+    return node; 
 }
 
 // Crée le chaînon à la bonne place
 
 static Age *insert_age(Age **head, int age) {
     Age **current = head; // double pointeur car on modife l'adresse du chaînon vers lequel il pointe
-    while (*current != NULL && (*current)->age < age) {
+    while (*current != NULL && (*current)->age < age) { // boucle qui avance jusqu'à la bonne place
         current = &(*current)->next;
     }
     if (*current != NULL && (*current)->age == age) { // si l'âge existe déjà 
@@ -75,16 +75,16 @@ static int convert(const char *c, long *val) { // texte à convertir, adresse o�
 
 // Lecture du fichier et incrémente le bon compteur dans la liste
 
-static int read_age_file(const char *filename, Age **head) {
-    FILE *file = fopen(filename, "r"); // ouvre le fichier en mode lecture 
-    if (file == NULL) {
-        fprintf(stderr, "Erreur : impossible d'ouvrir '%s'.\n", filename);
-        return 1;
-    }
+static int read_age_file(const char *filename, Age **head) { 
     char line[LINE]; 
     char *features[FEATURES];
+    FILE *file = fopen(filename, "r"); // ouvre le fichier en mode lecture 
+    if (file == NULL) {
+        fprintf(stderr, "\nImpossible d'ouvrir '%s'.\n", filename);
+        return 1;
+    }
     if (fgets(line, sizeof(line), file) == NULL) { // pour lire une ligne du fichier sur la taille de 'line'
-        fprintf(stderr, "Erreur : fichier '%s' vide.\n", filename);
+        fprintf(stderr, "\nFichier '%s' vide.\n", filename);
         fclose(file);
         return 1;
     }
