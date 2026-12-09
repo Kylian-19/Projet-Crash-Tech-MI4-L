@@ -3,7 +3,7 @@
 
 #define USER_TYPE 3 // conducteur, passager, pieton 
 #define GENDER 3 // masculin, féminin, autre
-#define AGE_MAX 128 // si t'as plus de 128 ans vsy toi
+#define AGE_MAX 128 // Jeanne Calment a vécu 122 ans
 #define MIN 0
 #define MAX 3
 
