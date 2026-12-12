@@ -5,304 +5,494 @@
  * le programme recherche des accidents (annee 0 pour quitter).
  * En cas d'erreur de chargement, run_crash_data retourne 1.
  */
+include <stdio.h>
 #include <stdlib.h>
-#include <stdio.h>
-//#include "crashTech YEAR_DATA data.h"
+#include <string.h>
 
-#define FIRST_YEAR 2005
-#define YEAR_COUNT 20
-#define LAST_YEAR (FIRST_YEAR + YEAR_COUNT - 1)
-#define LINE_SIZE 1000
-
-typedef struct stat{
-
-    int uninjured;
-    int killed;
-    int seriously_injured;
-    int slightly_injured;
-    int accident_count;
-    int unknown;
-
-} Stat;
-
-typedef enum {field_uninjured, field_killed, field_seriously_injured, field_slightly_injured, field_accident_count, field_unknown} Field;
+#include "crash_data.h"
 
 
-// Lit un nombre entier au clavier, et redemande tant que la saisie n'en est pas un
-static int read_int(void){
-    char line[100];
+/* Une même collision_id peut exister plusieurs années : on combine donc les deux
+ * valeurs pour obtenir une clé unique dans l'arbre.
+ */
+static long make_key(int year, int collision_id){
+    return (long)year * KEY_FACTOR + collision_id;
+}
+
+/* ===================== AVL ===================== */
+
+static int min(int a, int b){
+    if (a < b) {
+        return a;
+    }
+    return b;
+}
+
+static int max(int a, int b){
+    if (a > b) {
+        return a;
+    }
+    return b;
+}
+
+
+/* Crée un nouveau nœud de l'AVL. Au départ, il n'a ni fils ni véhicule. */
+static Accident *create_accident(long key){
+    Accident *accident = malloc(sizeof(Accident));
+
+    if (accident != NULL) {
+        accident->key = key;
+        accident->left = NULL;
+        accident->right = NULL;
+        accident->vehicles = NULL;
+        accident->balance = 0;
+    }
+    return accident;
+}
+
+
+/* Recherche une clé comme dans un arbre binaire de recherche :
+ * à gauche si elle est plus petite, à droite si elle est plus grande.
+ */
+static Accident *find_accident(Accident *a, long key){
+    if (a == NULL) {
+        return NULL;
+    } else if (a->key == key) {
+        return a;
+    } else if (key < a->key) {
+        return find_accident(a->left, key);
+    } else {
+        return find_accident(a->right, key);
+    }
+}
+
+
+/* Rotation gauche : le fils droit prend la place du nœud déséquilibré.
+ * Les calculs à la fin mettent à jour les facteurs d'équilibre des deux nœuds.
+ */
+static Accident *rotate_left(Accident *a){
+    Accident *pivot;
+    int balance_a;
+    int balance_pivot;
+
+    pivot = a->right;
+    a->right = pivot->left;
+    pivot->left = a;
+    balance_a = a->balance;
+    balance_pivot = pivot->balance;
+    a->balance = balance_a - max(balance_pivot, 0) - 1;
+    pivot->balance = min(min(balance_a - 2, balance_a + balance_pivot - 2), balance_pivot - 1);
+    a = pivot;
+    return a;
+}
+
+
+/* Même principe que la rotation gauche, mais de l'autre côté. */
+static Accident *rotate_right(Accident *a){
+    Accident *pivot;
+    int balance_a;
+    int balance_pivot;
+
+    pivot = a->left;
+    a->left = pivot->right;
+    pivot->right = a;
+    balance_a = a->balance;
+    balance_pivot = pivot->balance;
+    a->balance = balance_a - min(balance_pivot, 0) + 1;
+    pivot->balance = max(max(balance_a + 2, balance_a + balance_pivot + 2), balance_pivot + 1);
+    a = pivot;
+    return a;
+}
+
+
+/* Cas où le sous-arbre droit penche à gauche : on fait deux rotations. */
+static Accident *rotate_double_left(Accident *a){
+    a->right = rotate_right(a->right);
+    return rotate_left(a);
+}
+
+
+/* Cas symétrique : le sous-arbre gauche penche à droite. */
+static Accident *rotate_double_right(Accident *a){
+    a->left = rotate_left(a->left);
+    return rotate_right(a);
+}
+
+
+/* Un facteur supérieur à 1 indique un arbre trop lourd à droite,
+ * inférieur à -1, un arbre trop lourd à gauche. On choisit alors
+ * une rotation simple ou double selon l'inclinaison du fils.
+ */
+static Accident *balance_tree(Accident *a){
+    if (a->balance >= 2) {                 
+        if (a->right->balance >= 0) {
+            return rotate_left(a);
+        } else {
+            return rotate_double_left(a);
+        }
+    } else if (a->balance <= -2) {         
+        if (a->left->balance <= 0) {
+            return rotate_right(a);
+        } else {
+            return rotate_double_right(a);
+        }
+    }
+    return a;                              
+}
+
+
+/* Insère une clé dans l'AVL. h indique si la hauteur du sous-arbre a changé :
+ * cette information permet de mettre à jour les facteurs d'équilibre en remontant.
+ */
+static Accident *insert_accident(Accident *a, long key, int *h){
+    if (a == NULL) {
+        a = create_accident(key);
+        if (a == NULL) {
+            *h = 0;                         
+        } else {
+            *h = 1;                         
+        }
+        return a;
+    } else if (key < a->key) {
+        a->left = insert_accident(a->left, key, h);
+        *h = -*h;                           
+    } else if (key > a->key) {
+        a->right = insert_accident(a->right, key, h);
+    } else {
+        *h = 0;                             
+        return a;
+    }
+    if (*h != 0) {
+        a->balance = a->balance + *h;
+        a = balance_tree(a);
+        if (a->balance == 0) {
+            *h = 0;                         
+        } else {
+            *h = 1;
+        }
+    }
+    return a;
+}
+
+/* ===================== Listes ===================== */
+
+
+/* On cherche d'abord si ce véhicule est déjà rattaché à l'accident.
+ * Sinon, on le crée et on le place en tête de la liste des véhicules.
+ */
+static Vehicle *find_or_add_vehicle(Accident *accident, const char *id){
+    Vehicle *vehicle = accident->vehicles;
+
+    while (vehicle != NULL && strcmp(vehicle->id, id) != 0) {
+        vehicle = vehicle->next;
+    }
+    if (vehicle == NULL) {
+        vehicle = malloc(sizeof(Vehicle));
+        if (vehicle != NULL) {
+            strcpy(vehicle->id, id);        
+            vehicle->purpose = NO_DRIVER;   
+            vehicle->victims = NULL;
+            vehicle->next = accident->vehicles;
+            accident->vehicles = vehicle;
+        }
+    }
+    return vehicle;
+}
+
+/* ===================== Liberation ===================== */
+
+
+/* Libère les victimes de chaque véhicule, puis le véhicule lui-même.
+ * On garde le pointeur suivant avant free, car le maillon courant disparaît.
+ */
+static void free_vehicles(Vehicle *vehicle){
+    Vehicle *next_vehicle;
+    Victim *victim;
+    Victim *next_victim;
+
+    while (vehicle != NULL) {
+        next_vehicle = vehicle->next;       
+        victim = vehicle->victims;
+        while (victim != NULL) {
+            next_victim = victim->next;
+            free(victim);
+            victim = next_victim;
+        }
+        free(vehicle);
+        vehicle = next_vehicle;
+    }
+}
+
+
+/* Parcours récursif de l'AVL : on libère les deux sous-arbres,
+ * puis les listes de véhicules et enfin le nœud accident.
+ */
+static void free_accidents(Accident *a){
+    if (a != NULL) {
+        free_accidents(a->left);
+        free_accidents(a->right);
+        free_vehicles(a->vehicles);
+        free(a);
+    }
+}
+
+/* ===================== Lecture du CSV ===================== */
+
+
+/* Lit le CSV et construit toute la structure en mémoire.
+ * root est un pointeur vers la racine car les insertions AVL peuvent la changer.
+ */
+static int load_file(const char *file_name, Accident **root){
+    const char *header = "year;collision_id;vehicle_id;location;user_type;"
+                         "severity;gender;birth_year;purpose";
+    char line[128];
+    char vehicle_id[7];
+    char end;                             
+    int field_count;
+    int year, collision_id, location, user_type, severity, gender, birth_year, purpose;
+    int line_number = 1;                    
+    int line_count = 0;
+    int accident_count = 0;
+    int h = 0;
+    long key;
+    Accident *accident;
+    Vehicle *vehicle;
+    Victim *victim;
+    FILE *file = fopen(file_name, "r");
+
+    if (file == NULL) {
+        fprintf(stderr, "Erreur : impossible d'ouvrir '%s'.\n", file_name);
+        return 0;
+    }
+    /* La première ligne doit être l'en-tête attendu, pas une ligne de données. */
+    if (fgets(line, sizeof line, file) == NULL) {
+        line[0] = '\0';                    
+    }
+    line[strcspn(line, "\r\n")] = '\0';     
+    if (strcmp(line, header) != 0) {
+        fprintf(stderr, "Erreur ligne 1 : en-tete absent ou incorrect.\n"
+                        "Attendu : %s\n", header);
+        fclose(file);
+        return 0;
+    }
+
+    while (fgets(line, sizeof line, file) != NULL) {
+        line_number++;
+        /*
+         * %6[^;] : au plus 6 caracteres jusqu'au prochain ';' (vehicle_id).
+         * %c lit le caractere apres le dernier champ : ce doit etre la fin de
+         * la ligne (sinon il y a un champ en trop ou du texte apres le nombre).
+         */
+        field_count = sscanf(line, "%d;%d;%6[^;];%d;%d;%d;%d;%d;%d%c", &year,
+                           &collision_id, vehicle_id, &location, &user_type,
+                           &severity, &gender, &birth_year, &purpose, &end);
+        if (field_count < 9 || (field_count == 10 && end != '\n' && end != '\r')) {
+            fprintf(stderr, "Erreur ligne %d : 9 champs separes par des ';' attendus "
+                            "(nombres, sauf vehicle_id de 6 caracteres au plus).\n",
+                    line_number);
+            fclose(file);
+            return 0;
+        }
+
+        
+        /* Chaque ligne correspond à une personne impliquée. On retrouve d'abord
+         * son accident ; s'il n'existe pas encore, on l'ajoute dans l'AVL.
+         */
+        key = make_key(year, collision_id);
+        accident = find_accident(*root, key);
+        if (accident == NULL) {
+            *root = insert_accident(*root, key, &h);    
+            accident = find_accident(*root, key);       
+            accident_count++;
+        }
+
+        
+        /* Dans cet accident, on retrouve le véhicule de la ligne ou on le crée. */
+        vehicle = NULL;
+        if (accident != NULL) {
+            vehicle = find_or_add_vehicle(accident, vehicle_id);
+        }
+        victim = NULL;
+        if (vehicle != NULL) {
+            victim = malloc(sizeof(Victim));
+        }
+        if (victim == NULL) {
+            fprintf(stderr, "Erreur ligne %d : memoire insuffisante.\n", line_number);
+            fclose(file);
+            return 0;
+        }
+
+       
+        /* Une ligne CSV devient un maillon dans la liste des victimes du véhicule. */
+        victim->user_type = user_type;
+        victim->gender = gender;
+        victim->severity = severity;
+        /* On ne calcule l'âge que si l'année de naissance est renseignée
+         * et ne se situe pas après l'année de l'accident.
+         */
+        if (birth_year > 0 && birth_year <= year) {
+            victim->age = year - birth_year;
+        } else {
+            victim->age = -1;               
+        }
+        victim->next = vehicle->victims;
+        vehicle->victims = victim;
+
+
+        /* Le motif du trajet concerne le conducteur. Si plusieurs lignes
+         * indiquent un conducteur pour le même véhicule, on marque le motif
+         * comme indéterminé (plusieurs conducteurs).
+         */
+        if (user_type == 1) {
+            if (purpose < 0) {
+                purpose = 0;                
+            }
+            if (vehicle->purpose == NO_DRIVER) {
+                vehicle->purpose = purpose; 
+            } else {
+                vehicle->purpose = SEVERAL_DRIVERS;
+            }
+        }
+        line_count++;
+    }
+    fclose(file);
+
+    if (line_count == 0) {
+        fprintf(stderr, "Erreur : le fichier ne contient aucune donnee.\n");
+        return 0;
+    }
+    printf("%d lignes valides, %d accidents.\n", line_count, accident_count);
+    return 1;
+}
+
+/* ===================== Affichage ===================== */
+
+
+/* Ces fonctions convertissent les codes du CSV en textes pour l'affichage. */
+static const char *user_type_text(int code){
+    switch (code) {
+    case 1: return "conducteur";
+    case 2: return "passager";
+    case 3: return "pieton";
+    default: return "type inconnu";
+    }
+}
+
+static const char *gender_text(int code){
+    switch (code) {
+    case 1: return "masculin";
+    case 2: return "feminin";
+    default: return "genre non releve";
+    }
+}
+
+static const char *severity_text(int code){
+    switch (code) {
+    case 1: return "indemne";
+    case 2: return "tue";
+    case 3: return "blesse grave";
+    case 4: return "blesse leger";
+    default: return "gravite inconnue";
+    }
+}
+
+static const char *purpose_text(int code){
+    switch (code) {
+    case NO_DRIVER: return "non determine (aucun conducteur)";
+    case SEVERAL_DRIVERS: return "non determine (plusieurs conducteurs)";
+    case 0: return "non renseigne";
+    case 1: return "domicile - travail";
+    case 2: return "domicile - ecole";
+    case 3: return "courses";
+    case 4: return "deplacement professionnel";
+    case 5: return "loisirs";
+    default: return "autre";                
+    }
+}
+
+/* Affiche les véhicules de l'accident, puis toutes les victimes de chacun. */
+static void print_accident(const Accident *accident, int year, int collision_id){
+    const Vehicle *vehicle;
+    const Victim *victim;
+
+    printf("\n=== Accident %08d - annee %d ===\n", collision_id, year);
+    for (vehicle = accident->vehicles; vehicle != NULL; vehicle = vehicle->next) {
+        printf("\nVehicule %s - motif du trajet : %s\n",
+               vehicle->id, purpose_text(vehicle->purpose));
+        for (victim = vehicle->victims; victim != NULL; victim = victim->next) {
+            printf("  - %s, %s, ", user_type_text(victim->user_type),
+                   gender_text(victim->gender));
+            if (victim->age < 0) {
+                printf("age inconnu, ");
+            } else {
+                printf("%d ans, ", victim->age);
+            }
+            printf("%s\n", severity_text(victim->severity));
+        }
+    }
+}
+
+/* ===================== Saisie au clavier ===================== */
+
+
+/* Demande un entier positif ou nul. fgets évite de laisser traîner
+ * des caractères de saisie dans stdin après la lecture.
+ */
+static int ask_number(const char *question){
+    char line[64];
     int value;
 
-    while (fgets(line, sizeof line, stdin) != NULL){
-        if (sscanf(line, "%d", &value) == 1){
+    printf("%s", question);
+    while (fgets(line, sizeof line, stdin) != NULL) {
+        if (sscanf(line, "%d", &value) == 1 && value >= 0) {
             return value;
         }
-        printf("\nIl faut taper un nombre.\nTon choix : ");
+        printf("Saisie invalide, entrez un nombre positif ou nul : ");
     }
-    exit(0);
+    return -1;
 }
 
-// Demande une annee jusqu'a en avoir une valide
-static int ask_year(const char *question){
-    printf("%s", question);
-    int year = read_int();
+/* ===================== Point d'entree ===================== */
 
-    while (year < FIRST_YEAR || year > LAST_YEAR){
-        printf("\nChoisis une année entre %d et %d.\n%s", FIRST_YEAR, LAST_YEAR, question);
-        year = read_int();
+
+/* Fonction appelée par main : charge les données, gère les recherches
+ * demandées par l'utilisateur, puis libère toute la mémoire utilisée.
+ */
+int run_crash_data(const char *file_name){
+    Accident *root = NULL;
+    Accident *accident;
+    int year;
+    int collision_id;
+
+    printf("Lecture de '%s'...\n", file_name);
+    if (!load_file(file_name, &root)) {
+        free_accidents(root);              
+        return 1;
     }
-    return year;
-}
 
-// Demande un intervalle, et le remet dans l'ordre si besoin
-static void ask_interval(int *start_year, int *end_year){
-    printf("\nQuel intervalle choisis-tu ?\n");
-    *start_year = ask_year("Année de début : ");
-    *end_year = ask_year("Année de fin : ");
-
-    if (*start_year > *end_year){
-        int tmp = *start_year;
-        *start_year = *end_year;
-        *end_year = tmp;
-    }
-}
-
-
-void count_severity(Stat *stat, int severity){
-
-    if (severity == 1){
-        stat->uninjured++;
-    }
-    else if (severity == 2){
-        stat->killed++;
-    }
-    else if (severity == 3){
-        stat->seriously_injured++;
-    }
-    else if (severity == 4){
-        stat->slightly_injured++;
-    }
-    else{
-        stat->unknown++;
-    }
-}
-
-int max(int a, int b){
-    return a >= b ? a : b;
-}
-
-
-void read_accidents(Stat stats[], FILE *f){
-    char line[LINE_SIZE];
-    int year, collision_id, location, user, severity, gender, birth, purpose;
-    int skipped_lines = 0;
-
-    fgets(line, sizeof line, f); // on saute l'en-tete
-
-    while (fgets(line, sizeof line, f) != NULL){
-        // l'identifiant du vehicule (ex : A01) est du texte : on le saute avec %*[^;]
-        if (sscanf(line, "%d;%d;%*[^;];%d;%d;%d;%d;%d;%d", &year, &collision_id, &location, &user,
-                   &severity, &gender, &birth, &purpose) != 8
-            || year < FIRST_YEAR || year > LAST_YEAR){
-            skipped_lines++;
-            continue;
+    /* On peut rechercher plusieurs accidents sans recharger le fichier. */
+    while (1) {
+        year = ask_number("\nAnnee de l'accident (0 pour quitter) : ");
+        if (year <= 0) {
+            break;                         
         }
-        int i = year - FIRST_YEAR;
-        stats[i].accident_count = max(collision_id, stats[i].accident_count);
-        count_severity(&stats[i], severity);
-    }
+        collision_id = ask_number("Identifiant de l'accident : ");
+        if (collision_id < 0) {
+            break;                          
+        }
 
-    if (skipped_lines > 0){
-        printf("\nAttention : %d ligne(s) illisible(s) ou hors période ignorée(s).\n", skipped_lines);
-    }
-}
-
-static void print_year(Stat stats[], int year){
-    Stat s = stats[year - FIRST_YEAR];
-
-    printf("\n===== ANNÉE %d =====\n"
-           "Nombre d'accidents : %d\n", year, s.accident_count);
-
-    printf("\n  - Blessés légers : %d\n"
-           "  - Blessés graves : %d\n"
-           "  - Tués : %d\n"
-           "  - Indemnes : %d\n"
-           "  - Gravité inconnue : %d\n\n",
-           s.slightly_injured, s.seriously_injured, s.killed, s.uninjured, s.unknown);
-}
-
-void show_yearly_stats(Stat stats[]){
-    int choice = 0;
-
-    while (choice < 1 || choice > 3){
-        printf("\n----- QUELLES ANNÉES VEUX-TU VOIR ? -----\n\n"
-               "  - Si tu veux une année précise, tape 1\n"
-               "  - Si tu veux un intervalle d'années, tape 2\n"
-               "  - Si tu veux toutes les années, tape 3\n\n"
-               "Ton choix : ");
-        choice = read_int();
-
-        if (choice < 1 || choice > 3){
-            printf("\nMauvais chiffre, recommence.\n");
+        accident = NULL;
+        if (collision_id < KEY_FACTOR) {    
+            accident = find_accident(root, make_key(year, collision_id));
+        }
+        if (accident == NULL) {
+            printf("Aucun accident %08d trouve pour l'annee %d.\n", collision_id, year);
+        } else {
+            print_accident(accident, year, collision_id);
         }
     }
-
-    int start_year = FIRST_YEAR;
-    int end_year = LAST_YEAR;
-
-    if (choice == 1){
-        start_year = ask_year("\nQuelle année choisis-tu ? ");
-        end_year = start_year;
-    }
-    else if (choice == 2){
-        ask_interval(&start_year, &end_year);
-    }
-
-    for (int year = start_year; year <= end_year; year++){
-        print_year(stats, year);
-    }
-}
-
-static int get_value(Stat stats[], int i, Field field){
-
-    switch (field){
-        case field_accident_count: return stats[i].accident_count;
-        case field_slightly_injured: return stats[i].slightly_injured;
-        case field_seriously_injured: return stats[i].seriously_injured;
-        case field_killed: return stats[i].killed;
-        case field_uninjured: return stats[i].uninjured;
-        case field_unknown: return stats[i].unknown;
-    }
+    printf("\nFin du mode CRASH_DATA.\n");
+    free_accidents(root);
     return 0;
 }
 
-// Une annee sans aucune ligne dans le fichier ne doit pas compter comme la meilleure
-static int has_data(Stat s){
-    return s.uninjured + s.killed + s.seriously_injured + s.slightly_injured + s.unknown > 0;
-}
-
-// Renvoie l'indice (pas l'annee) de la plus grande valeur, ou -1 s'il n'y a aucune donnee
-static int highest_index(Stat stats[], int start, int end, Field field){
-    int highest = -1;
-    for (int k = start; k <= end; k++){
-        if (has_data(stats[k]) && (highest == -1 || get_value(stats, k, field) > get_value(stats, highest, field))){
-            highest = k;
-        }
-    }
-    return highest;
-}
-
-static int lowest_index(Stat stats[], int start, int end, Field field){
-    int lowest = -1;
-    for (int k = start; k <= end; k++){
-        if (has_data(stats[k]) && (lowest == -1 || get_value(stats, k, field) < get_value(stats, lowest, field))){
-            lowest = k;
-        }
-    }
-    return lowest;
-}
-
-void show_worst_and_best(Stat stats[], int start_year, int end_year){
-    int choice = 0;
-
-    while (choice < 1 || choice > 7){
-        printf("\n----- MEILLEURE ET PIRE ANNÉE -----\n\n"
-               "Sur quel critère veux-tu comparer ?\n\n"
-               "  - Si tu veux trier par nombre d'accidents, tape 1\n"
-               "  - Si tu veux trier par blessés légers, tape 2\n"
-               "  - Si tu veux trier par blessés graves, tape 3\n"
-               "  - Si tu veux trier par nombre de tués, tape 4\n"
-               "  - Si tu veux trier par personnes indemnes, tape 5\n"
-               "  - Si tu veux trier par gravité inconnue, tape 6\n"
-               "  - Si tu veux revenir en arrière, tape 7\n\n"
-               "Ton choix : ");
-        choice = read_int();
-
-        if (choice < 1 || choice > 7){
-            printf("\nMauvais chiffre, recommence.\n");
-        }
-    }
-
-    if (choice == 7){
-        return;
-    }
-
-    const Field fields[] = {field_accident_count, field_slightly_injured, field_seriously_injured,
-                            field_killed, field_uninjured, field_unknown};
-    Field field = fields[choice - 1];
-
-    int highest = highest_index(stats, start_year - FIRST_YEAR, end_year - FIRST_YEAR, field);
-    int lowest = lowest_index(stats, start_year - FIRST_YEAR, end_year - FIRST_YEAR, field);
-
-    if (highest == -1){
-        printf("\nAucune donnée sur cette période.\n");
-        return;
-    }
-
-    // Beaucoup d'indemnes, c'est positif : on inverse pire et meilleure
-    int worst = (field == field_uninjured) ? lowest : highest;
-    int best = (field == field_uninjured) ? highest : lowest;
-
-    printf("\n  - La pire année : %d\n"
-           "  - La meilleure année : %d\n\n", FIRST_YEAR + worst, FIRST_YEAR + best);
-}
-
-void compare_years(Stat stats[]){
-    while (1){
-        printf("\n----- COMPARAISON DES ANNÉES -----\n\n"
-               "  - Si tu veux quitter, tape 1\n"
-               "  - Si tu veux comparer un intervalle d'années, tape 2\n"
-               "  - Si tu veux comparer toutes les années, tape 3\n\n"
-               "Ton choix : ");
-        int choice = read_int();
-
-        int start_year = FIRST_YEAR;
-        int end_year = LAST_YEAR;
-
-        if (choice == 1){
-            return;
-        }
-        else if (choice == 2){
-            ask_interval(&start_year, &end_year);
-        }
-        else if (choice != 3){
-            printf("\nMauvais chiffre, recommence.\n");
-            continue;
-        }
-
-        show_worst_and_best(stats, start_year, end_year);
-    }
-}
-
-
-int run_year_data(const char *filename){
-    Stat stats[YEAR_COUNT] = {0};
-
-    printf("\n=== STATISTIQUES D'ACCIDENTS PAR ANNÉE ===\n"
-           "Pour chaque année, tu peux voir :\n"
-           "  - le nombre total d'accidents\n"
-           "  - le nombre de victimes blessées, tuées ou indemnes\n\n");
-
-    FILE *f = fopen(filename, "r");
-    if (f == NULL){
-        printf("Erreur : impossible d'ouvrir le fichier.\n");
-        exit(1);
-    }
-
-    read_accidents(stats, f);
-    fclose(f);
-
-    int again = 1;
-    while (again == 1){
-        show_yearly_stats(stats);
-
-        printf("\nVeux-tu regarder d'autres années ?\n\n"
-               "  - Si oui, tape 1\n"
-               "  - Sinon, tape n'importe quel autre chiffre\n\n"
-               "Ton choix : ");
-        again = read_int();
-    }
-
-    compare_years(stats);
-    return 0;
-}
