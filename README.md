@@ -1,49 +1,79 @@
-# Projet-Crash-Test-MI4-L
-## Cy Tech : Projet Crash Tech du groupe PréIng2 MI4-L
+# Projet CrashTech
 
-L’objectif de ce projet est de réaliser un programme permettant
-d’observer des statistiques liées aux accidents de la route survenus
-en France entre 2005 et 2024.
+**CY Tech – PréIngénieur MI4-L**
 
-Pour cela, nous avons à disposition un fichier de données .csv
-contenant les détails (gravités, victimes, véhicules impliqués, …) de
-tous les accidents déclarés survenus en France. Ces données sont
-réélles et ont été récupérées sur le site de l’Observatoire Nationnal
-de la Sécurité Routière.
+## Présentation
 
-Lors de l’execution du programme, l’utilisateur devra
-obligatoirement indiquer deux arguments :
-• Le type de traitement souhaité (détaillé plus bas )
-• Le fichier de données
+CrashTech est un programme développé en langage C qui permet d'analyser des données relatives aux accidents de la route à partir de fichiers CSV.
 
-➢ Voici les trois traitement possibles :
+Le programme propose trois modes de fonctionnement :
 
+- **YEAR_DATA :** consultation de statistiques sur les accidents par année.
+- **AGE_DATA :** étude de la répartition des personnes impliquées selon leur âge, leur genre et leur type d'usager.
+- **CRASH_DATA :** recherche d'un accident et consultation des véhicules et des victimes associés.
 
+## Organisation du projet
 
-### Mode YEAR_DATA
+```text
+Projet-Crash-Tech/
+├── Code/
+│   ├── AGE_DATA/
+│   ├── CRASH_DATA/
+│   ├── YEAR_DATA/
+│   └── main.c
+├── Makefile
+└── README.md
+```
 
-Si l’utilisateur choisi le mode YEAR_DATA, alors le programme doit
-fournir des statistiques d’accidents par année.
+## Compilation
 
-➢ Pour chaque année entre 2005 et 2024 (comprises), le
-programme doit pouvoir donner :
+Depuis le dossier principal du projet :
 
-• Le nombre d’accidents total
+```bash
+make
+```
 
-• Les nombres des différents types de severités (nombre de
-morts, blessés legers, etc… )
+Pour supprimer les fichiers générés :
 
-➢ Plus exactement, le programme fera le traitement et demandera
-à l’utilisateur, via un menu, quelle est l’année pour laquelle il
-souhaite consulter les statistiques. L’utilisateur pourra regarder
-autant d’années qu’il le souhaite et quittera le programme
-lorsqu’il a fini sa consultation.
+```bash
+make clean
+```
 
-Ligne de commande :
-`./crashTech YEAR_DATA data.csv`
+## Utilisation
 
+Le programme prend deux arguments : le mode souhaité et le chemin du fichier CSV.
 
-### Mode AGE_DATA
+```bash
+./crashTech MODE fichier.csv
+```
+
+Exemples :
+
+```bash
+./crashTech YEAR_DATA data.csv
+./crashTech AGE_DATA data.csv
+./crashTech CRASH_DATA data.csv
+```
+
+## Structures de données
+
+Chaque module utilise une structure adaptée à son fonctionnement :
+
+- **YEAR_DATA :** tableau de statistiques par année.
+- **AGE_DATA :** liste chaînée regroupant les personnes par âge.
+- **CRASH_DATA :** arbre AVL pour les accidents, listes chaînées pour les véhicules et les victimes.
+
+## Environnement
+
+Le projet est développé en C et peut être compilé sous Linux avec GCC et Make.
+
+La compilation utilise notamment les options `-Wall` et `-Wextra` pour signaler les avertissements du compilateur.
+
+Les tests comprennent des fichiers CSV triés et mélangés ainsi que des vérifications de gestion mémoire.
+
+---
+
+*Projet réalisé dans le cadre de la formation PréIngénieur à CY Tech.*
 
 
 
