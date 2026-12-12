@@ -12,6 +12,9 @@
 #include "crash_data.h"
 
 
+/* Une même collision_id peut exister plusieurs années : on combine donc les deux
+ * valeurs pour obtenir une clé unique dans l'arbre.
+ */
 static long make_key(int year, int collision_id){
     return (long)year * KEY_FACTOR + collision_id;
 }
@@ -33,6 +36,7 @@ static int max(int a, int b){
 }
 
 
+/* Crée un nouveau nœud de l'AVL. Au départ, il n'a ni fils ni véhicule. */
 static Accident *create_accident(long key){
     Accident *accident = malloc(sizeof(Accident));
 
@@ -47,6 +51,9 @@ static Accident *create_accident(long key){
 }
 
 
+/* Recherche une clé comme dans un arbre binaire de recherche :
+ * à gauche si elle est plus petite, à droite si elle est plus grande.
+ */
 static Accident *find_accident(Accident *a, long key){
     if (a == NULL) {
         return NULL;
@@ -60,6 +67,9 @@ static Accident *find_accident(Accident *a, long key){
 }
 
 
+/* Rotation gauche : le fils droit prend la place du nœud déséquilibré.
+ * Les calculs à la fin mettent à jour les facteurs d'équilibre des deux nœuds.
+ */
 static Accident *rotate_left(Accident *a){
     Accident *pivot;
     int eq_a;
@@ -77,6 +87,7 @@ static Accident *rotate_left(Accident *a){
 }
 
 
+/* Même principe que la rotation gauche, mais de l'autre côté. */
 static Accident *rotate_right(Accident *a){
     Accident *pivot;
     int eq_a;
@@ -94,18 +105,24 @@ static Accident *rotate_right(Accident *a){
 }
 
 
+/* Cas où le sous-arbre droit penche à gauche : on fait deux rotations. */
 static Accident *rotate_double_left(Accident *a){
     a->right = rotate_right(a->right);
     return rotate_left(a);
 }
 
 
+/* Cas symétrique : le sous-arbre gauche penche à droite. */
 static Accident *rotate_double_right(Accident *a){
     a->left = rotate_left(a->left);
     return rotate_right(a);
 }
 
 
+/* Un facteur supérieur à 1 indique un arbre trop lourd à droite,
+ * inférieur à -1, un arbre trop lourd à gauche. On choisit alors
+ * une rotation simple ou double selon l'inclinaison du fils.
+ */
 static Accident *balance_tree(Accident *a){
     if (a->balance >= 2) {                 
         if (a->right->balance >= 0) {
@@ -124,6 +141,9 @@ static Accident *balance_tree(Accident *a){
 }
 
 
+/* Insère une clé dans l'AVL. h indique si la hauteur du sous-arbre a changé :
+ * cette information permet de mettre à jour les facteurs d'équilibre en remontant.
+ */
 static Accident *insert_accident(Accident *a, long key, int *h){
     if (a == NULL) {
         a = create_accident(key);
@@ -157,6 +177,9 @@ static Accident *insert_accident(Accident *a, long key, int *h){
 /* ===================== Listes ===================== */
 
 
+/* On cherche d'abord si ce véhicule est déjà rattaché à l'accident.
+ * Sinon, on le crée et on le place en tête de la liste des véhicules.
+ */
 static Vehicle *find_or_add_vehicle(Accident *accident, const char *id){
     Vehicle *vehicle = accident->vehicles;
 
@@ -179,6 +202,9 @@ static Vehicle *find_or_add_vehicle(Accident *accident, const char *id){
 /* ===================== Liberation ===================== */
 
 
+/* Libère les victimes de chaque véhicule, puis le véhicule lui-même.
+ * On garde le pointeur suivant avant free, car le maillon courant disparaît.
+ */
 static void free_vehicles(Vehicle *vehicle){
     Vehicle *next_vehicle;
     Victim *victim;
@@ -198,6 +224,9 @@ static void free_vehicles(Vehicle *vehicle){
 }
 
 
+/* Parcours récursif de l'AVL : on libère les deux sous-arbres,
+ * puis les listes de véhicules et enfin le nœud accident.
+ */
 static void free_accidents(Accident *a){
     if (a != NULL) {
         free_accidents(a->left);
@@ -210,6 +239,9 @@ static void free_accidents(Accident *a){
 /* ===================== Lecture du CSV ===================== */
 
 
+/* Lit le CSV et construit toute la structure en mémoire.
+ * root est un pointeur vers la racine car les insertions AVL peuvent la changer.
+ */
 static int load_file(const char *file_name, Accident **root){
     const char *header = "year;collision_id;vehicle_id;location;user_type;"
                          "severity;gender;birth_year;purpose";
@@ -232,6 +264,7 @@ static int load_file(const char *file_name, Accident **root){
         fprintf(stderr, "Erreur : impossible d'ouvrir '%s'.\n", file_name);
         return 0;
     }
+    /* La première ligne doit être l'en-tête attendu, pas une ligne de données. */
     if (fgets(line, sizeof line, file) == NULL) {
         line[0] = '\0';                    
     }
@@ -262,6 +295,9 @@ static int load_file(const char *file_name, Accident **root){
         }
 
         
+        /* Chaque ligne correspond à une personne impliquée. On retrouve d'abord
+         * son accident ; s'il n'existe pas encore, on l'ajoute dans l'AVL.
+         */
         key = make_key(year, collision_id);
         accident = find_accident(*root, key);
         if (accident == NULL) {
@@ -271,6 +307,7 @@ static int load_file(const char *file_name, Accident **root){
         }
 
         
+        /* Dans cet accident, on retrouve le véhicule de la ligne ou on le crée. */
         vehicle = NULL;
         if (accident != NULL) {
             vehicle = find_or_add_vehicle(accident, vehicle_id);
@@ -286,9 +323,13 @@ static int load_file(const char *file_name, Accident **root){
         }
 
        
+        /* Une ligne CSV devient un maillon dans la liste des victimes du véhicule. */
         victim->user_type = user_type;
         victim->gender = gender;
         victim->severity = severity;
+        /* On ne calcule l'âge que si l'année de naissance est renseignée
+         * et ne se situe pas après l'année de l'accident.
+         */
         if (birth_year > 0 && birth_year <= year) {
             victim->age = year - birth_year;
         } else {
@@ -298,6 +339,10 @@ static int load_file(const char *file_name, Accident **root){
         vehicle->victims = victim;
 
 
+        /* Le motif du trajet concerne le conducteur. Si plusieurs lignes
+         * indiquent un conducteur pour le même véhicule, on marque le motif
+         * comme indéterminé (plusieurs conducteurs).
+         */
         if (user_type == 1) {
             if (purpose < 0) {
                 purpose = 0;                
@@ -323,6 +368,7 @@ static int load_file(const char *file_name, Accident **root){
 /* ===================== Affichage ===================== */
 
 
+/* Ces fonctions convertissent les codes du CSV en textes pour l'affichage. */
 static const char *user_type_text(int code){
     switch (code) {
     case 1: return "conducteur";
@@ -364,7 +410,7 @@ static const char *purpose_text(int code){
     }
 }
 
-/* Affiche chaque vehicule de l'accident avec son motif, puis ses victimes. */
+/* Affiche les véhicules de l'accident, puis toutes les victimes de chacun. */
 static void print_accident(const Accident *accident, int year, int collision_id){
     const Vehicle *vehicle;
     const Victim *victim;
@@ -389,6 +435,9 @@ static void print_accident(const Accident *accident, int year, int collision_id)
 /* ===================== Saisie au clavier ===================== */
 
 
+/* Demande un entier positif ou nul. fgets évite de laisser traîner
+ * des caractères de saisie dans stdin après la lecture.
+ */
 static int ask_number(const char *question){
     char line[64];
     int value;
@@ -406,6 +455,9 @@ static int ask_number(const char *question){
 /* ===================== Point d'entree ===================== */
 
 
+/* Fonction appelée par main : charge les données, gère les recherches
+ * demandées par l'utilisateur, puis libère toute la mémoire utilisée.
+ */
 int run_crash_data(const char *file_name){
     Accident *root = NULL;
     Accident *accident;
@@ -418,6 +470,7 @@ int run_crash_data(const char *file_name){
         return 1;
     }
 
+    /* On peut rechercher plusieurs accidents sans recharger le fichier. */
     while (1) {
         year = ask_number("\nAnnee de l'accident (0 pour quitter) : ");
         if (year <= 0) {
