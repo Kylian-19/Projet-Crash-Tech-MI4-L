@@ -85,7 +85,7 @@ int max(int a, int b){
 }
 
 
-void read_accidents(Stat tab[], FILE *f){
+void read_accidents(Stat stats[], FILE *f){
     char line[LINE_SIZE];
     int year, collision_id, location, user, severity, gender, birth, purpose;
     int skipped_lines = 0;
@@ -101,8 +101,8 @@ void read_accidents(Stat tab[], FILE *f){
             continue;
         }
         int i = year - FIRST_YEAR;
-        tab[i].accident_count = max(collision_id, tab[i].accident_count);
-        count_severity(&tab[i], severity);
+        stats[i].accident_count = max(collision_id, stats[i].accident_count);
+        count_severity(&stats[i], severity);
     }
 
     if (skipped_lines > 0){
@@ -110,8 +110,8 @@ void read_accidents(Stat tab[], FILE *f){
     }
 }
 
-static void print_year(Stat tab[], int year){
-    Stat s = tab[year - FIRST_YEAR];
+static void print_year(Stat stats[], int year){
+    Stat s = stats[year - FIRST_YEAR];
 
     printf("\n===== ANNÉE %d =====\n"
            "Nombre d'accidents : %d\n", year, s.accident_count);
@@ -124,7 +124,7 @@ static void print_year(Stat tab[], int year){
            s.slightly_injured, s.seriously_injured, s.killed, s.uninjured, s.unknown);
 }
 
-void show_yearly_stats(Stat tab[]){
+void show_yearly_stats(Stat stats[]){
     int choice = 0;
 
     while (choice < 1 || choice > 3){
@@ -152,19 +152,19 @@ void show_yearly_stats(Stat tab[]){
     }
 
     for (int year = start_year; year <= end_year; year++){
-        print_year(tab, year);
+        print_year(stats, year);
     }
 }
 
-static int get_value(Stat tab[], int i, Field field){
+static int get_value(Stat stats[], int i, Field field){
 
     switch (field){
-        case field_accident_count: return tab[i].accident_count;
-        case field_slightly_injured: return tab[i].slightly_injured;
-        case field_seriously_injured: return tab[i].seriously_injured;
-        case field_killed: return tab[i].killed;
-        case field_uninjured: return tab[i].uninjured;
-        case field_unknown: return tab[i].unknown;
+        case field_accident_count: return stats[i].accident_count;
+        case field_slightly_injured: return stats[i].slightly_injured;
+        case field_seriously_injured: return stats[i].seriously_injured;
+        case field_killed: return stats[i].killed;
+        case field_uninjured: return stats[i].uninjured;
+        case field_unknown: return stats[i].unknown;
     }
     return 0;
 }
@@ -175,27 +175,27 @@ static int has_data(Stat s){
 }
 
 // Renvoie l'indice (pas l'annee) de la plus grande valeur, ou -1 s'il n'y a aucune donnee
-static int highest_index(Stat tab[], int start, int end, Field field){
+static int highest_index(Stat stats[], int start, int end, Field field){
     int highest = -1;
     for (int k = start; k <= end; k++){
-        if (has_data(tab[k]) && (highest == -1 || get_value(tab, k, field) > get_value(tab, highest, field))){
+        if (has_data(stats[k]) && (highest == -1 || get_value(stats, k, field) > get_value(stats, highest, field))){
             highest = k;
         }
     }
     return highest;
 }
 
-static int lowest_index(Stat tab[], int start, int end, Field field){
+static int lowest_index(Stat stats[], int start, int end, Field field){
     int lowest = -1;
     for (int k = start; k <= end; k++){
-        if (has_data(tab[k]) && (lowest == -1 || get_value(tab, k, field) < get_value(tab, lowest, field))){
+        if (has_data(stats[k]) && (lowest == -1 || get_value(stats, k, field) < get_value(stats, lowest, field))){
             lowest = k;
         }
     }
     return lowest;
 }
 
-void show_worst_and_best(Stat tab[], int start_year, int end_year){
+void show_worst_and_best(Stat stats[], int start_year, int end_year){
     int choice = 0;
 
     while (choice < 1 || choice > 7){
@@ -224,8 +224,8 @@ void show_worst_and_best(Stat tab[], int start_year, int end_year){
                             field_killed, field_uninjured, field_unknown};
     Field field = fields[choice - 1];
 
-    int highest = highest_index(tab, start_year - FIRST_YEAR, end_year - FIRST_YEAR, field);
-    int lowest = lowest_index(tab, start_year - FIRST_YEAR, end_year - FIRST_YEAR, field);
+    int highest = highest_index(stats, start_year - FIRST_YEAR, end_year - FIRST_YEAR, field);
+    int lowest = lowest_index(stats, start_year - FIRST_YEAR, end_year - FIRST_YEAR, field);
 
     if (highest == -1){
         printf("\nAucune donnée sur cette période.\n");
@@ -240,7 +240,7 @@ void show_worst_and_best(Stat tab[], int start_year, int end_year){
            "  - La meilleure année : %d\n\n", FIRST_YEAR + worst, FIRST_YEAR + best);
 }
 
-void compare_years(Stat tab[]){
+void compare_years(Stat stats[]){
     while (1){
         printf("\n----- COMPARAISON DES ANNÉES -----\n\n"
                "  - Si tu veux quitter, tape 1\n"
@@ -263,13 +263,13 @@ void compare_years(Stat tab[]){
             continue;
         }
 
-        show_worst_and_best(tab, start_year, end_year);
+        show_worst_and_best(stats, start_year, end_year);
     }
 }
 
 
 int run_year_data(const char *filename){
-    Stat tab[YEAR_COUNT] = {0};
+    Stat stats[YEAR_COUNT] = {0};
 
     printf("\n=== STATISTIQUES D'ACCIDENTS PAR ANNÉE ===\n"
            "Pour chaque année, tu peux voir :\n"
@@ -282,12 +282,12 @@ int run_year_data(const char *filename){
         exit(1);
     }
 
-    read_accidents(tab, f);
+    read_accidents(stats, f);
     fclose(f);
 
     int again = 1;
     while (again == 1){
-        show_yearly_stats(tab);
+        show_yearly_stats(stats);
 
         printf("\nVeux-tu regarder d'autres années ?\n\n"
                "  - Si oui, tape 1\n"
@@ -296,7 +296,6 @@ int run_year_data(const char *filename){
         again = read_int();
     }
 
-    compare_years(tab);
+    compare_years(stats);
     return 0;
 }
-
