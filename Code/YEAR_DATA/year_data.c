@@ -1,407 +1,302 @@
 #include <stdlib.h>
 #include <stdio.h>
-#include <string.h>
 //#include "crashTech YEAR_DATA data.h"
 
-/*typedef struct accident{
-
-    int year;
-    long collision_id;
-    char car_id;
-    int loc;
-    int user;
-    int severity;
-    int gender;
-    int birth;
-    int purpose; 
-
-
-} Accident; */
+#define FIRST_YEAR 2005
+#define YEAR_COUNT 20
+#define LAST_YEAR (FIRST_YEAR + YEAR_COUNT - 1)
+#define LINE_SIZE 1000
 
 typedef struct stat{
 
-    int indemne;
-    int tue;
-    int blesse_grave;
-    int blesse_léger;
-    int nb_accident;
-    int inconnu;
+    int uninjured;
+    int killed;
+    int seriously_injured;
+    int slightly_injured;
+    int accident_count;
+    int unknown;
 
 } Stat;
 
-typedef enum {champs_indemne, champs_tue, champs_blesse_grave, champs_blesse_leger, champs_nb_accident} Champs;
+typedef enum {field_uninjured, field_killed, field_seriously_injured, field_slightly_injured, field_accident_count, field_unknown} Field;
 
-/*int severity (int i, Stat tab[i]){
-  
 
-    if(severity == 1){
-        tab[i].indemne++;
-        return indemne;
+// Lit un nombre entier au clavier, et redemande tant que la saisie n'en est pas un
+static int read_int(void){
+    char line[100];
+    int value;
+
+    while (fgets(line, sizeof line, stdin) != NULL){
+        if (sscanf(line, "%d", &value) == 1){
+            return value;
+        }
+        printf("\nIl faut taper un nombre.\nTon choix : ");
     }
-    else if(severity == 2){
-        tab[i].tue++;
-        return tue;
+    exit(0);
+}
+
+// Demande une annee jusqu'a en avoir une valide
+static int ask_year(const char *question){
+    printf("%s", question);
+    int year = read_int();
+
+    while (year < FIRST_YEAR || year > LAST_YEAR){
+        printf("\nChoisis une année entre %d et %d.\n%s", FIRST_YEAR, LAST_YEAR, question);
+        year = read_int();
     }
-    else if(severity == 3){
-        tab[i].blesse_grave++;
-        return blesse_grave;
+    return year;
+}
+
+// Demande un intervalle, et le remet dans l'ordre si besoin
+static void ask_interval(int *start_year, int *end_year){
+    printf("\nQuel intervalle choisis-tu ?\n");
+    *start_year = ask_year("Année de début : ");
+    *end_year = ask_year("Année de fin : ");
+
+    if (*start_year > *end_year){
+        int tmp = *start_year;
+        *start_year = *end_year;
+        *end_year = tmp;
     }
-    else if(severity == 4){
-        tab[i].blesse_léger+;
-        return blesse_léger;
+}
+
+
+void count_severity(Stat *stat, int severity){
+
+    if (severity == 1){
+        stat->uninjured++;
+    }
+    else if (severity == 2){
+        stat->killed++;
+    }
+    else if (severity == 3){
+        stat->seriously_injured++;
+    }
+    else if (severity == 4){
+        stat->slightly_injured++;
     }
     else{
-        printf("il y a un problème dans le tri de sévérité");
-        exit(1);
-    }
-}*/
-
-
-void se_verity (int i, Stat tab[], int severity){
-
-    if(severity == 1){
-        tab[i].indemne++;
-    }
-    else if(severity == 2){
-        tab[i].tue++;
-    }
-    else if(severity == 3){
-        tab[i].blesse_grave++;
-    }
-    else if(severity == 4){
-        tab[i].blesse_léger++;
-    }
-    /*else{
-        printf("il y a un problème dans le tri de sévérité");
-        exit(1);
-    }*/
-}
-int max(int a,int b){
-    if(a>=b){
-        b=a;
-    }
-    return b;
-}
-
-int min(int a,int b){
-    if(a<=b){
-        b=a;
-    }
-    return b;
-}
-
-
-void nombre_accident (Stat tab[], int taille_tab, FILE * f, int year, int collision_id, int car_id, int loc, int user, int severity, int gender, int birth, int purpose, int i, int annee_min){
-
-    
-
-    (void)car_id; // l'identifiant du vehicule (ex : A01) est du texte : on le saute avec %*[^;]
-    while (fscanf(f,"%d;%d;%*[^;];%d;%d;%d;%d;%d;%d",&year,&collision_id,&loc,&user,&severity,&gender,&birth,&purpose) == 8){
-        i = year-annee_min;
-        tab[i].nb_accident = max(collision_id,tab[i].nb_accident);
-        se_verity(i, tab,severity);
-        //taille_tab = max(year,taille_tab);
-    } 
-} 
-
-void nombre_parannee (Stat tab[], int taille_tab, FILE * f, int year, int collision_id, int car_id, int loc, int user, int severity, int gender, int birth, int purpose, int i, int annee_min, int tmps, int tmpss){
-
-    for(int k=0; k<taille_tab; k++){
-        tab[k].nb_accident=0;
-        tab[k].blesse_grave=0;
-        tab[k].blesse_léger=0;
-        tab[k].indemne=0;
-        tab[k].tue=0;
-        tab[k].inconnu=0;
-    }
-    int choix=0;
-    int verif=1;
-
-    nombre_accident(tab, taille_tab, f, year, collision_id, car_id, loc, user, severity, gender, birth, purpose, i, annee_min);
-
-
-    while(choix==0){
-
-    int j=0;
-    printf("\nSi tu veux une annee exacte clique sur 1, si tu veux un ecart d'annee clique sur 2 si tu les veux toute clique sur 3\n\n");
-    scanf("%d",&j);
-    tmps=annee_min; //annee minimum si normal, on compare a annee minimum initiale pour voir
-    tmpss= taille_tab+annee_min;
-
-    if(j==1){
-    printf("\n\nquelle annee choisis-tu?\n");
-    scanf("%d",&tmps);
-        while (tmps<annee_min || tmps>taille_tab+annee_min){
-        if(tmps<annee_min ){
-            printf("choisi une annee plus grande que %d",annee_min);
-            printf("\n\nquelle annee choisis-tu?");
-            scanf("%d",&tmps);
-        }
-        if(tmps> taille_tab+annee_min){
-            printf("choisi une annee plus petite que %d",taille_tab+annee_min);
-            printf("\n\nquelle annee choisis-tu?");
-            scanf("%d",&tmps);                   
-        }
-    }
-        tmpss=tmps;
-    }
-
-    else if(j==2){
-
-    printf("\n\nquelle intervale choisis-tu?\n");
-    scanf("%d",&tmps);
-    printf("et");
-    scanf("%d",&tmpss);
-
-        while (tmps<annee_min||tmps> taille_tab+annee_min){
-            printf("choisi une annee entre %d et %d",annee_min, taille_tab+annee_min);
-        printf("\n\nquelle intervale choisis-tu?\n");
-        scanf("%d",&tmps);
-        printf("et");
-        scanf("%d",&tmpss);
-        }
-        while (tmpss> taille_tab+annee_min || tmpss<annee_min){
-            printf("choisi une annee entre %d et %d",annee_min, taille_tab+annee_min);
-        printf("\n\nquelle intervale choisis-tu?\n");
-        scanf("%d",&tmps);
-        printf("et");
-        scanf("%d",&tmpss);         
-        }
-    }
-    else if(j==3){
-        tmpss=tmpss-1;
-    }
-
-    else{
-        printf("Refais tu a donné un mauvais chiffre\n");
-        verif=0;
-    }
-    if(j==1|| j==2 || j==3){
-        //printf("tmps-année_min = %d  tmpss-annee_min = %d \n ",tmps-annee_min,tmpss-annee_min);
-   for(int k=tmps-annee_min; k<=tmpss-annee_min; k++){
-        int y = k+annee_min;
-        printf("\n\nnombre accident en %d : %d\n", y, tab[k].nb_accident);
-
-        printf("\nNombre de blessé leger: %d\nNombre de blessé grave: %d\nNombre de tué: %d\nNombre de personne indemne: %d\nNombre de personne dont on ne connais pas la gravité de la blessure: %d\n\n", tab[k].blesse_léger, tab[k].blesse_grave,tab[k].tue,tab[k].indemne, tab[k].inconnu);
-    }
-
-    }
-    choix=verif;
-
+        stat->unknown++;
     }
 }
 
-static int valeur(Stat tab[], int i, Champs c){
-    
-    switch(c){
-        case champs_nb_accident: return tab[i].nb_accident;
-        case champs_blesse_leger: return tab[i].blesse_léger;
-        case champs_blesse_grave: return tab[i].blesse_grave;
-        case champs_tue: return tab[i].tue;
-        case champs_indemne: return tab[i].indemne;
+int max(int a, int b){
+    return a >= b ? a : b;
+}
+
+
+void read_accidents(Stat tab[], FILE *f){
+    char line[LINE_SIZE];
+    int year, collision_id, location, user, severity, gender, birth, purpose;
+    int skipped_lines = 0;
+
+    fgets(line, sizeof line, f); // on saute l'en-tete
+
+    while (fgets(line, sizeof line, f) != NULL){
+        // l'identifiant du vehicule (ex : A01) est du texte : on le saute avec %*[^;]
+        if (sscanf(line, "%d;%d;%*[^;];%d;%d;%d;%d;%d;%d", &year, &collision_id, &location, &user,
+                   &severity, &gender, &birth, &purpose) != 8
+            || year < FIRST_YEAR || year > LAST_YEAR){
+            skipped_lines++;
+            continue;
+        }
+        int i = year - FIRST_YEAR;
+        tab[i].accident_count = max(collision_id, tab[i].accident_count);
+        count_severity(&tab[i], severity);
+    }
+
+    if (skipped_lines > 0){
+        printf("\nAttention : %d ligne(s) illisible(s) ou hors période ignorée(s).\n", skipped_lines);
+    }
+}
+
+static void print_year(Stat tab[], int year){
+    Stat s = tab[year - FIRST_YEAR];
+
+    printf("\n===== ANNÉE %d =====\n"
+           "Nombre d'accidents : %d\n", year, s.accident_count);
+
+    printf("\n  - Blessés légers : %d\n"
+           "  - Blessés graves : %d\n"
+           "  - Tués : %d\n"
+           "  - Indemnes : %d\n"
+           "  - Gravité inconnue : %d\n\n",
+           s.slightly_injured, s.seriously_injured, s.killed, s.uninjured, s.unknown);
+}
+
+void show_yearly_stats(Stat tab[]){
+    int choice = 0;
+
+    while (choice < 1 || choice > 3){
+        printf("\n----- QUELLES ANNÉES VEUX-TU VOIR ? -----\n\n"
+               "  - Si tu veux une année précise, tape 1\n"
+               "  - Si tu veux un intervalle d'années, tape 2\n"
+               "  - Si tu veux toutes les années, tape 3\n\n"
+               "Ton choix : ");
+        choice = read_int();
+
+        if (choice < 1 || choice > 3){
+            printf("\nMauvais chiffre, recommence.\n");
+        }
+    }
+
+    int start_year = FIRST_YEAR;
+    int end_year = LAST_YEAR;
+
+    if (choice == 1){
+        start_year = ask_year("\nQuelle année choisis-tu ? ");
+        end_year = start_year;
+    }
+    else if (choice == 2){
+        ask_interval(&start_year, &end_year);
+    }
+
+    for (int year = start_year; year <= end_year; year++){
+        print_year(tab, year);
+    }
+}
+
+static int get_value(Stat tab[], int i, Field field){
+
+    switch (field){
+        case field_accident_count: return tab[i].accident_count;
+        case field_slightly_injured: return tab[i].slightly_injured;
+        case field_seriously_injured: return tab[i].seriously_injured;
+        case field_killed: return tab[i].killed;
+        case field_uninjured: return tab[i].uninjured;
+        case field_unknown: return tab[i].unknown;
     }
     return 0;
 }
 
-int pire_annee(Stat tab[], int taille_tab, int debut, int fin, Champs c) {
-    int pire = 0;
-    for (int k=debut; k<fin; k++){
-        if (valeur(tab, k, c) > valeur(tab, pire, c)){
-            pire = k;
-        }
-    }
-    return pire; // indice, pas l'annee
+// Une annee sans aucune ligne dans le fichier ne doit pas compter comme la meilleure
+static int has_data(Stat s){
+    return s.uninjured + s.killed + s.seriously_injured + s.slightly_injured + s.unknown > 0;
 }
 
-int meilleure_annee(Stat tab[], int taille_tab, int debut, int fin, Champs c) {
-    int meilleur = 0;
-    for (int k=debut; k<fin; k++){
-        if (valeur(tab, k, c) < valeur(tab, meilleur, c)){
-            meilleur = k;
+// Renvoie l'indice (pas l'annee) de la plus grande valeur, ou -1 s'il n'y a aucune donnee
+static int highest_index(Stat tab[], int start, int end, Field field){
+    int highest = -1;
+    for (int k = start; k <= end; k++){
+        if (has_data(tab[k]) && (highest == -1 || get_value(tab, k, field) > get_value(tab, highest, field))){
+            highest = k;
         }
     }
-    return meilleur;
+    return highest;
 }
 
-void pire_meilleur(int choix, Stat tab[], int taille_tab, int* pireannee, int* meilleurannee, int recommencer, int annee_minimum, Champs c, int tmps, int tmpss){
-        
-        Champs cc;
-        while(choix==recommencer){
-
-        printf("Veux tu visualiser la meilleure et pire annee? \n Si oui, appuyé 1 pour trier par le nombre d'accident, 2 par le nombre de bléssés legers, 3 par les bléssés grâves, 4 par les morts, 5 par le nombres de personnes indemnes\n Sinon appuie sur 6\n");
-        scanf("%d",&choix);
-        
-        if(choix==1){
-
-            cc=champs_nb_accident;
-
+static int lowest_index(Stat tab[], int start, int end, Field field){
+    int lowest = -1;
+    for (int k = start; k <= end; k++){
+        if (has_data(tab[k]) && (lowest == -1 || get_value(tab, k, field) < get_value(tab, lowest, field))){
+            lowest = k;
         }
-        else if(choix==2){
-
-            cc=champs_blesse_leger;
-
-        }
-        else if(choix==3){
-        
-            cc=champs_blesse_grave;
-
     }
-    else if(choix==4){
-        
-        cc=champs_tue;
-
-        }
-        else if(choix==5){
-
-        cc=champs_indemne;
-
-        }
-        else if(choix==6){
-            exit(2);
-        }
-        else{
-            printf("refais tu a donné un mauvais chiffre");
-            choix=recommencer;
-        }
-            int debut= tmps-annee_minimum;
-            int fin= tmpss-annee_minimum;
-            *pireannee = annee_minimum + pire_annee(tab, annee_minimum,debut,fin, cc);
-            *meilleurannee = annee_minimum + meilleure_annee(tab, annee_minimum,debut,fin, cc);
-
-        if(choix==5){
-        int *tmp = pireannee;
-        pireannee = meilleurannee;
-        meilleurannee = tmp;
-        }
-
-        
-
-        printf("la pire: %d\nla meilleure: %d\n",*pireannee,*meilleurannee);
-    }
+    return lowest;
 }
 
-void tu_veux_comparer(int choix, Stat tab[], int taille_tab, int pireannee, int meilleurannee, int recommencer, int annee_min, Champs c, int tmps, int tmpss){
+void show_worst_and_best(Stat tab[], int start_year, int end_year){
+    int choice = 0;
 
-    while(choix==recommencer){
+    while (choice < 1 || choice > 7){
+        printf("\n----- MEILLEURE ET PIRE ANNÉE -----\n\n"
+               "Sur quel critère veux-tu comparer ?\n\n"
+               "  - Si tu veux trier par nombre d'accidents, tape 1\n"
+               "  - Si tu veux trier par blessés légers, tape 2\n"
+               "  - Si tu veux trier par blessés graves, tape 3\n"
+               "  - Si tu veux trier par nombre de tués, tape 4\n"
+               "  - Si tu veux trier par personnes indemnes, tape 5\n"
+               "  - Si tu veux trier par gravité inconnue, tape 6\n"
+               "  - Si tu veux revenir en arrière, tape 7\n\n"
+               "Ton choix : ");
+        choice = read_int();
 
-    
-    int choix2=0;
-    int verif=1;
-
-    while(choix2==0){
-
-    int j=0;
-    printf("\nSi tu veux comparer une tranche d'année clique sur 2 si tu veux toutes les comparer clique sur 3. Sinon clique 1\n\n");
-    scanf("%d",&j);
-    tmps=annee_min; //annee minimum si normal, on compare a annee minimum initiale pour voir
-    tmpss= taille_tab+annee_min;
-
-    if(j==2){
-
-    printf("\n\nquelle intervale choisis-tu?\n");
-    scanf("%d",&tmps);
-    printf("et");
-    scanf("%d",&tmpss);
-
-        while (tmps<annee_min||tmps> taille_tab+annee_min){
-            printf("choisi une annee entre %d et %d",annee_min, taille_tab+annee_min);
-        printf("\n\nquelle intervale choisis-tu?\n");
-        scanf("%d",&tmps);
-        printf("et");
-        scanf("%d",&tmpss);
-        }
-        while (tmpss> taille_tab+annee_min || tmpss<annee_min){
-            printf("choisi une annee entre %d et %d",annee_min, taille_tab+annee_min);
-        printf("\n\nquelle intervale choisis-tu?\n");
-        scanf("%d",&tmps);
-        printf("et");
-        scanf("%d",&tmpss);         
+        if (choice < 1 || choice > 7){
+            printf("\nMauvais chiffre, recommence.\n");
         }
     }
-    else if(j==3){
-        tmpss=tmpss-1;
-    }
-    else if (j==1){
-        verif=0;
+
+    if (choice == 7){
+        return;
     }
 
-    else{
-        printf("Refais tu a donné un mauvais chiffre\n");
-        verif=0;
-    }
-    if(j==2 || j==3){
+    const Field fields[] = {field_accident_count, field_slightly_injured, field_seriously_injured,
+                            field_killed, field_uninjured, field_unknown};
+    Field field = fields[choice - 1];
 
-        pire_meilleur (choix, tab, taille_tab, &pireannee, &meilleurannee, recommencer, annee_min,c, tmps, tmpss);
-        
-    printf("veux tu regarder d'autres données? si oui tape %d, sinon clique sur n'importe quel autre chiffre\n.", recommencer);
-    scanf("%d",&choix);
-    verif=choix;
+    int highest = highest_index(tab, start_year - FIRST_YEAR, end_year - FIRST_YEAR, field);
+    int lowest = lowest_index(tab, start_year - FIRST_YEAR, end_year - FIRST_YEAR, field);
 
+    if (highest == -1){
+        printf("\nAucune donnée sur cette période.\n");
+        return;
     }
-    choix2=verif;
-    }
-    
-    }
+
+    // Beaucoup d'indemnes, c'est positif : on inverse pire et meilleure
+    int worst = (field == field_uninjured) ? lowest : highest;
+    int best = (field == field_uninjured) ? highest : lowest;
+
+    printf("\n  - La pire année : %d\n"
+           "  - La meilleure année : %d\n\n", FIRST_YEAR + worst, FIRST_YEAR + best);
 }
 
+void compare_years(Stat tab[]){
+    while (1){
+        printf("\n----- COMPARAISON DES ANNÉES -----\n\n"
+               "  - Si tu veux quitter, tape 1\n"
+               "  - Si tu veux comparer un intervalle d'années, tape 2\n"
+               "  - Si tu veux comparer toutes les années, tape 3\n\n"
+               "Ton choix : ");
+        int choice = read_int();
+
+        int start_year = FIRST_YEAR;
+        int end_year = LAST_YEAR;
+
+        if (choice == 1){
+            return;
+        }
+        else if (choice == 2){
+            ask_interval(&start_year, &end_year);
+        }
+        else if (choice != 3){
+            printf("\nMauvais chiffre, recommence.\n");
+            continue;
+        }
+
+        show_worst_and_best(tab, start_year, end_year);
+    }
+}
 
 
 int run_year_data(const char *filename){
+    Stat tab[YEAR_COUNT] = {0};
 
+    printf("\n=== STATISTIQUES D'ACCIDENTS PAR ANNÉE ===\n"
+           "Pour chaque année, tu peux voir :\n"
+           "  - le nombre total d'accidents\n"
+           "  - le nombre de victimes blessées, tuées ou indemnes\n\n");
 
-
-    int year=0;
-    int collision_id=0;
-    int car_id=0;
-    int loc=0;
-    int user=0;
-    int severity=0;
-    int gender=0;
-    int birth=0;
-    int purpose=0;
-    Stat tab[20];
-    Champs c=champs_nb_accident;
-    int annee_min=2005;
-    int i = 0;
-    int pireannee=0;
-    int meilleurannee=0;
-    int choix=0;
-    int recommencer=0;
-    int taille_tab=20; // au cas ou c'est plus que 20??
-    int tmps=0;
-    int tmpss=0;
-
-
-printf("\nBonjour vous avez choisi les statistiques d''acidents par annee: le nombre total par annee d'accident et de victime bléssée indemne ou morte.\n\n");
-
-   FILE * f= fopen(filename,"r");
-   if(f==NULL){
-    printf(" erreur ouverture fichier\n");
-    exit(1);
-
-   }
-
-    char temp[1000];
-    fgets(temp, 999, f);
-
-    printf("\non commence\n");
-
-    int encore=1;
-
-    while (encore==1){
-
-    nombre_parannee (tab, taille_tab, f, year, collision_id, car_id, loc, user, severity, gender, birth, purpose, i, annee_min, tmps, tmpss);
-    printf("\nVeux-tu regarder d'autres annees?\n Si oui, clique sur 1\n Sinon clique sur n'importe quel autre chiffre\n");
-    scanf("%d",&encore);
-
+    FILE *f = fopen(filename, "r");
+    if (f == NULL){
+        printf("Erreur : impossible d'ouvrir le fichier.\n");
+        exit(1);
     }
 
-
-    recommencer=7; //peut être changé si on veut
-    choix=recommencer;
-
-    tu_veux_comparer (choix, tab, taille_tab, pireannee, meilleurannee, recommencer, annee_min,c, tmps, tmpss);
-
+    read_accidents(tab, f);
     fclose(f);
+
+    int again = 1;
+    while (again == 1){
+        show_yearly_stats(tab);
+
+        printf("\nVeux-tu regarder d'autres années ?\n\n"
+               "  - Si oui, tape 1\n"
+               "  - Sinon, tape n'importe quel autre chiffre\n\n"
+               "Ton choix : ");
+        again = read_int();
+    }
+
+    compare_years(tab);
     return 0;
 }
+
