@@ -5,7 +5,7 @@
  * le programme recherche des accidents (annee 0 pour quitter).
  * En cas d'erreur de chargement, run_crash_data retourne 1.
  */
-include <stdio.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
